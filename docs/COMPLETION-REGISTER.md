@@ -7,6 +7,7 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | Standalone repository initialized | Verified | Source committed to main; GitHub tree contains 21 tracked paths |
 | Desktop shell | Implemented; build-verified | `src/App.tsx`, `src/styles.css`; CI typecheck and production build passed |
 | Window open/minimize/maximize/restore/close | Implemented; build-verified, manual UX not verified | Window state in `src/App.tsx` |
+| Window dragging/resizing, virtual desktops, keyboard shortcuts | Implemented on PR #2; CI pending | Pointer-captured movement and resizing with desktop bounds, up to four virtual desktops, Alt+Tab focus cycling, Ctrl+Shift+E Explorer, Ctrl+Shift+S Start, and Escape panel dismissal; real-device pointer/touch UX remains unverified |
 | Start menu and app launcher | Implemented; build-verified, manual UX not verified | Start panel and application catalogue |
 | Taskbar and running-app switcher | Implemented; build-verified, manual UX not verified | Taskbar window controls |
 | Quick settings panel | Partially implemented | Panel exists; several toggles are presentation-only and must not be mistaken for hardware settings |
