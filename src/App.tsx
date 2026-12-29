@@ -253,7 +253,12 @@ export default function App() {
         if (typeof payload.expiresAt !== 'number' || payload.expiresAt <= Math.floor(Date.now() / 1000)) return;
         void verifyTikoraBridgeSession(payload.accessToken, payload.userId).then(() => {
           setBridgeSession({ userId: payload.userId!, displayName: typeof payload.displayName === 'string' ? payload.displayName : 'TIKORA user', username: typeof payload.username === 'string' ? payload.username : '', avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : '' });
-        }).catch(() => { clearTikoraBridgeSession(); setBridgeSession(null); });
+          window.parent.postMessage({ type: 'NEXORA_SESSION_VERIFIED', userId: payload.userId }, tikoraOrigin);
+        }).catch(() => {
+          clearTikoraBridgeSession();
+          setBridgeSession(null);
+          window.parent.postMessage({ type: 'NEXORA_SESSION_REJECTED' }, tikoraOrigin);
+        });
       }
     };
     window.addEventListener('message', handleBridgeMessage);
