@@ -78,27 +78,6 @@ const editions: { id: EditionId; name: string; subtitle: string }[] = [
   { id: 'nexora-nt', name: 'NEXORA NT', subtitle: 'Windows NT generation profile' },
   { id: 'nexora-3', name: 'NEXORA 3.x', subtitle: 'Windows 3.x generation profile' },
   { id: 'nexora-classic', name: 'NEXORA Classic', subtitle: 'Original minimal retro workspace' },
-];port { evaluateExpression } from './utils/arithmetic.js';
-import ExplorerApp from './ExplorerApp';
-import ClockApp from './ClockApp';
-import CalendarApp from './CalendarApp';
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
-import { filterApplications } from './utils/app-search';
-import { appearanceStorageKey, DEFAULT_APPEARANCE, normalizeAppearanceSettings, type AppearanceSettings } from './utils/appearance-settings';
-
-type EditionId = string;
-type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager' | 'clock' | 'calendar';
-type WindowState = { id: number; app: AppId; title: string; minimized: boolean; maximized: boolean; x: number; y: number; width: number; height: number; desktopId: number };
-type VirtualDesktop = { id: number; name: string };
-type PointerOperation = { id: number; pointerId: number; mode: 'move' | 'resize'; startX: number; startY: number; originX: number; originY: number; originWidth: number; originHeight: number };
-
-const editions: { id: EditionId; name: string; subtitle: string }[] = [
-  { id: 'nexora-11', name: 'NEXORA 11', subtitle: 'Modern, focused workspace' },
-  { id: 'nexora-10', name: 'NEXORA 10', subtitle: 'Familiar productivity desktop' },
-  { id: 'nexora-8', name: 'NEXORA 8', subtitle: 'Tile-inspired workspace' },
-  { id: 'nexora-7', name: 'NEXORA 7', subtitle: 'Classic glass-inspired desktop' },
-  { id: 'nexora-classic', name: 'NEXORA Classic', subtitle: 'Minimal retro workspace' },
 ];
 
 const applications: { id: AppId; name: string; icon: string; description: string }[] = [
