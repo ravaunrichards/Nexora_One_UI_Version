@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type CalendarEvent = { id: string; date: string; title: string };
 const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -18,6 +18,7 @@ export default function CalendarApp({ userId }: { userId?: string }) {
   const [cursor, setCursor] = useState(() => { const date = new Date(); return { year: date.getFullYear(), month: date.getMonth() }; });
   const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
   const [events, setEvents] = useState(() => readEvents(userId));
+  useEffect(() => { setEvents(readEvents(userId)); setMessage(''); }, [userId]);
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const firstWeekday = new Date(cursor.year, cursor.month, 1).getDay();
