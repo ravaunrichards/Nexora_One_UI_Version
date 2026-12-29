@@ -2,18 +2,18 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-NEXORA shared Supabase authentication, TIKORA access-token verification, expiry rejection, and cloud-persisted edition/appearance preferences are now deployed. NEXORA CI run `52604750933` passed 31/31 tests, TypeScript, Vite production build, and dependency audit (0 vulnerabilities). Production deployment `dpl_G5QcxE9VDeetRXcAKsRKvhsxWa6n` is READY from commit `fe57dcf824a314ddbcc548365a3541811bb8a79e`.
+NEXORA shared Supabase authentication, TIKORA access-token verification, expiry rejection, and cloud-persisted edition/appearance preferences are now deployed. NEXORA CI run `52605117065` passed 31/31 tests, TypeScript, Vite production build, and dependency audit (0 vulnerabilities). Production deployment `dpl_CL1ByrAkbHrhHHoXnRvx3D9TNxRK` is READY from commit `46bc3ccefd4607c0bda356e6996edd373386c772`; standalone Supabase sessions automatically refresh before expiry and update the app identity state.
 
 ## NEXORA standalone
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
-- Application source commit deployed: `fe57dcf824a314ddbcc548365a3541811bb8a79e`.
-- CI evidence: `52604750933` — 31/31 tests passed, TypeScript, Vite production build, and dependency audit found 0 vulnerabilities on the exact deployed commit `fe57dcf824a314ddbcc548365a3541811bb8a79e`.
-- Vercel production deployment: `dpl_G5QcxE9VDeetRXcAKsRKvhsxWa6n`, state `READY`, alias error `null`.
+- Application source commit deployed: `46bc3ccefd4607c0bda356e6996edd373386c772`.
+- CI evidence: `52605117065` — 31/31 tests passed, TypeScript, Vite production build, and dependency audit found 0 vulnerabilities on the exact deployed commit `fe57dcf824a314ddbcc548365a3541811bb8a79e`.
+- Vercel production deployment: `dpl_CL1ByrAkbHrhHHoXnRvx3D9TNxRK`, state `READY`, alias error `null`.
 - Production aliases: https://nexora-os-mu.vercel.app and https://nexora-os-ravaunrichards.vercel.app.
 - Vercel build log confirms `tsc --noEmit && vite build` completed successfully; dependency audit found 0 vulnerabilities. Runtime log query for the deployment's latest 30-minute window returned no records.
 - This release includes Photos (per-user IndexedDB Pictures gallery, raster image import, preview, download, Recycle Bin integration), Media Player (local audio/video import and browser-native playback), Camera (permission-gated still capture and MediaRecorder video capture to Pictures/Videos), Snipping Tool (permission-gated screen/window/tab capture with PNG screenshots saved to Pictures), and Voice Recorder (permission-gated audio-only capture saved to Music). These modules use browser-local storage only; no cloud sync.
-- Vercel production environment includes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for production, preview and development. No service-role key is exposed in the browser bundle. The deployment runtime log query returned no records in the checked 30-minute window.
+- Vercel production environment includes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for production, preview and development. No service-role key is exposed in the browser bundle. The deployment runtime log query returned no records in the checked 30-minute window. All workspace applications now receive the same authenticated per-user ID in standalone and embedded modes.
 - Camera hardware permissions, screen-share picker behavior, microphone recording, and media playback have not been independently exercised on physical devices. Actual sign-in, signup, token refresh, cloud settings CRUD, and the integrated TIKORA iframe flow still require an authenticated interactive browser test.
 
 ## TIKORA integration
