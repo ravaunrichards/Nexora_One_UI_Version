@@ -111,3 +111,11 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - GitHub Actions run `52591778142`: 19/19 unit tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
 - The catalogue includes 64 original NEXORA profiles across current and historical Windows reference generations. One shared NEXORA shell remains; generation-level original visual treatments are applied.
 - Vercel deployment `dpl_B2JPqn19py24J9c5yRedorTP7F9o` reached `READY`; its alias list includes `nexora-os-mu.vercel.app`.
+
+
+## Safe exit-to-TIKORA behavior
+
+- NEXORA's embedded Power & Session panel sends `NEXORA_CLOSE_REQUEST` to the exact TIKORA parent origin.
+- TIKORA accepts the message only from the trusted iframe window and calls its existing close/navigation handler.
+- This action returns to TIKORA Home without invoking sign-out. The separate `NEXORA_SIGNOUT_REQUEST` retains the explicit sign-out behavior.
+- TIKORA regression coverage added in commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`; verify main CI and the next Render deployment before production acceptance.
