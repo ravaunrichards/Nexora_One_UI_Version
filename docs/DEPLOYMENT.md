@@ -2,14 +2,14 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and was superseded by the Camera release. Camera implementation commit `14792960046078c4711be553b4eb635852affebc` passed CI run `52598810904` (28/28 tests, TypeScript and Vite build). Follow-up MIME fallback commit `b34b23fa94490fc272a2d428136481ecf738d185` was the previous production source. Snipping Tool has since been added and deployed from `c316e6f9f7f80a146c63503d751d18304cdab08e`. Voice Recorder has since been added; current source commit is `0877f238135dcff9efe9d7fa3c735229272f48b3`, with CI run `52599875125` queued at documentation time. A production deployment for Voice Recorder is pending CI completion.
+Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and was superseded by the Camera release. Camera implementation commit `14792960046078c4711be553b4eb635852affebc` passed CI run `52598810904` (28/28 tests, TypeScript and Vite build). Follow-up MIME fallback commit `b34b23fa94490fc272a2d428136481ecf738d185` was the previous production source. Snipping Tool has since been added and deployed from `c316e6f9f7f80a146c63503d751d18304cdab08e`. Voice Recorder has since been added. CI run `52599875125` passed 28/28 tests, TypeScript, Vite build and dependency audit (0 vulnerabilities). Current production source commit is `0877f238135dcff9efe9d7fa3c735229272f48b3`.
 
 ## NEXORA standalone
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
 - Application source commit deployed: `5fd3af0c01a94bb5ba638c6b44966e58ac290d6e`.
 - CI evidence: `52598810904` — 28/28 tests passed, TypeScript and Vite production build passed on camera implementation commit `14792960046078c4711be553b4eb635852affebc`. The exact follow-up source commit `b34b23fa94490fc272a2d428136481ecf738d185` was built by Vercel (TypeScript + Vite); GitHub Actions returned no run for that exact follow-up SHA.
-- Vercel production deployment: `dpl_Fbj96tcrx8gFohCGzsfLQCYNkR3y`, state `READY`, alias error `null`.
+- Vercel production deployment: `dpl_2qM1ksJGBJ5YD8eyQWn5MUqwEn9R`, state `READY`, alias error `null`.
 - Production aliases: https://nexora-os-mu.vercel.app and https://nexora-os-ravaunrichards.vercel.app.
 - Vercel build log confirms `tsc --noEmit && vite build` completed successfully. Runtime log query for the latest 30-minute window returned no records.
 - This release adds the Photos app: per-user IndexedDB Pictures gallery, raster image import, preview, download, and Recycle Bin integration. Browser-local only; no cloud sync.
