@@ -32,7 +32,8 @@ npm test
 - Desktop shell with window management.
 - Start menu, taskbar, quick settings, notification panel.
 - Edition profile selector with a shared application shell.
-- Browser-safe virtual workspace model and explicit capability notices.
+- IndexedDB-backed browser workspace with folders, file upload/drop, download, rename, and delete.
+- Browser-safe storage model with explicit capability and size-limit notices.
 - Responsive layout and keyboard-accessible controls.
 
 ## Planned integration
