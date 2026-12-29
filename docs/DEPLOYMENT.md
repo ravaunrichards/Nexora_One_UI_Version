@@ -2,7 +2,7 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and was superseded by the Camera release. Camera implementation commit `14792960046078c4711be553b4eb635852affebc` passed CI run `52598810904` (28/28 tests, TypeScript and Vite build). Follow-up MIME fallback commit `b34b23fa94490fc272a2d428136481ecf738d185` is the current production source.
+Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and was superseded by the Camera release. Camera implementation commit `14792960046078c4711be553b4eb635852affebc` passed CI run `52598810904` (28/28 tests, TypeScript and Vite build). Follow-up MIME fallback commit `b34b23fa94490fc272a2d428136481ecf738d185` was the previous production source. Snipping Tool has since been added; current source commit is `c316e6f9f7f80a146c63503d751d18304cdab08e`, awaiting its explicit production build and deployment verification.
 
 ## NEXORA standalone
 
