@@ -79,7 +79,7 @@ body { overscroll-behavior: none; }
   .brand-lockup small { display: none; }
   .edition-pill { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; padding: 6px 8px; }
   .identity-chip { max-width: 34vw; }
-  .desktop { inset-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .desktop { bottom: calc(58px + env(safe-area-inset-bottom)); }
   .taskbar { min-height: 58px; height: calc(58px + env(safe-area-inset-bottom)); gap: 4px; padding-left: 5px; padding-right: 5px; }
   .taskbar-search { width: 38px; padding: 0; font-size: 0; text-align: center; }
   .taskbar-search span { display: none; }
