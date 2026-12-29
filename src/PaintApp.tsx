@@ -51,9 +51,17 @@ export default function PaintApp() {
   function download() {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const exportContext = exportCanvas.getContext('2d');
+    if (!exportContext) { setMessage('PNG export is unavailable in this browser.'); return; }
+    exportContext.fillStyle = '#ffffff';
+    exportContext.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    exportContext.drawImage(canvas, 0, 0);
     const anchor = document.createElement('a');
     anchor.download = 'nexora-paint.png';
-    anchor.href = canvas.toDataURL('image/png');
+    anchor.href = exportCanvas.toDataURL('image/png');
     anchor.click();
     setMessage('PNG download prepared.');
   }
