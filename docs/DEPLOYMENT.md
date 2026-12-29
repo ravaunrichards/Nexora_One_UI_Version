@@ -18,12 +18,12 @@ NEXORA shared Supabase authentication, TIKORA access-token verification, expiry 
 
 ## TIKORA integration
 
-- TIKORA repository: `ravaunrichards/Tikora`; NEXORA route remains in `src/App.tsx`, with the bridge in `src/NexoraFeature.tsx`. Latest bridge source commit `205d24df5f541ae99f505d11c2519ba48e095e21` is undergoing CI; it adds expired-session recovery status.
-- The bridge uses strict origin and iframe-window validation, passes the current short-lived access token and profile fields only to the trusted NEXORA iframe, and never sends the refresh token. NEXORA verifies the token with the shared Supabase Auth endpoint and checks the user ID and expiry before accepting the profile. The separate close request returns to TIKORA without signing out.
+- TIKORA repository: `ravaunrichards/Tikora`; NEXORA route remains in `src/App.tsx`, with the bridge in `src/NexoraFeature.tsx`. Latest bridge source commit `0200d41a8eeff8439835b1ceabe278342f3775de` is undergoing CI; it adds explicit NEXORA session verification/rejection acknowledgements, checks the verified user ID, and keeps token refresh recovery active.
+- The bridge uses strict origin and iframe-window validation, passes the current short-lived access token and profile fields only to the trusted NEXORA iframe, and never sends the refresh token. NEXORA verifies the token with the shared Supabase Auth endpoint and checks the user ID and expiry before accepting the profile, then acknowledges verification to TIKORA; TIKORA reports connected only after this acknowledgement. The separate close request returns to TIKORA without signing out.
 - Current live Render frontend deployment: `dep-dcq0b9on74is73e24k60`, service `srv-dckcf13l550s73958itg`, state `live`, source commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`.
 - Older Render deployment `dep-dcq09onlot8c73ekccdg` is deactivated; do not use it as the current live deployment.
 - TIKORA main has since advanced to `f3e28b4d1c6043fd707e87fcb7ae682a26907989`; the live frontend deployment is still pinned to the tested frontend commit above. The latest main commit is a release-trigger commit, not proof of a new frontend build.
-- TIKORA CI for the latest expired-session recovery commit is pending. The current Render frontend remains on commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8` until the post-CI deployment flow detects the new source change. No full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA has been performed.
+- TIKORA CI for the latest verified-session handshake commit is pending. The current Render frontend remains on commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8` until the post-CI deployment flow detects the new source change. No full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA has been performed.
 
 ## Remaining production/security caveats
 
