@@ -12,7 +12,11 @@ export type WorkspaceEntry = {
 export const MAX_WORKSPACE_FILE_BYTES = 25 * 1024 * 1024;
 
 export function normalizeEntryName(value: string): string {
-  const name = value.trim().replaceAll('/', '').replaceAll(String.fromCharCode(92), '').split('').filter((character) => character.charCodeAt(0) >= 32).join('').replace(/\\s+/g, ' ');
+  const raw = value.trim();
+  if (raw.includes('/') || raw.includes(String.fromCharCode(92)) || raw.split('').some((character) => character.charCodeAt(0) < 32)) {
+    throw new Error('Names cannot contain path separators or control characters.');
+  }
+  const name = raw.replace(/\\s+/g, ' ');
   if (!name || name === '.' || name === '..') throw new Error('Enter a valid name.');
   if (name.length > 120) throw new Error('Names must be 120 characters or fewer.');
   return name;
@@ -61,7 +65,14 @@ async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectS
   const db = await openDatabase();
   try {
     const tx = db.transaction(STORE_NAME, mode);
-    return await requestResult(action(tx.objectStore(STORE_NAME)));
+    const completed = new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Workspace transaction failed.'));
+      tx.onabort = () => reject(tx.error ?? new Error('Workspace transaction was aborted.'));
+    });
+    const result = await requestResult(action(tx.objectStore(STORE_NAME)));
+    await completed;
+    return result;
   } finally {
     db.close();
   }
