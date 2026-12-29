@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import {
   createWorkspaceFolder,
+  copyWorkspaceEntry,
   ensureDefaultWorkspaceFolders,
   deleteWorkspaceEntry,
+  moveWorkspaceEntry,
+  permanentDeleteWorkspaceEntry,
+  restoreWorkspaceEntry,
   listWorkspaceEntries,
   readWorkspaceFile,
   renameWorkspaceEntry,
@@ -122,7 +126,7 @@ export default function ExplorerApp({ userId }: { userId?: string }) {
       anchor.href = url;
       anchor.download = saved.name;
       anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not download this file.');
     }
@@ -140,7 +144,7 @@ export default function ExplorerApp({ userId }: { userId?: string }) {
   }
 
   async function remove(entry: WorkspaceEntry) {
-    if (!window.confirm(`Delete "${entry.name}" from this browser workspace?`)) return;
+    if (!window.confirm(`Move "${entry.name}" to the Recycle Bin?`)) return;
     try {
       await deleteWorkspaceEntry(entry.id, scope);
       await refresh();
