@@ -242,10 +242,10 @@ export default function App() {
             className={`app-window ${item.maximized ? 'maximized' : ''} ${activeId === item.id ? 'focused' : ''}`}
             key={item.id}
             style={{ zIndex: activeId === item.id ? 50 : 10 + index, left: item.maximized ? 12 : item.x, top: item.maximized ? 12 : item.y, width: item.maximized ? undefined : item.width, height: item.maximized ? undefined : item.height }}
-            onMouseDown={() => setActiveId(item.id)}
+            onPointerDown={() => setActiveId(item.id)}
             aria-label={item.title}
           >
-            <header className="window-titlebar" onPointerDown={(event) => beginWindowPointer(event, item, "move")} onPointerMove={moveWindowPointer} onPointerUp={endWindowPointer} onPointerCancel={endWindowPointer}>
+            <header className="window-titlebar" onPointerDown={(event) => beginWindowPointer(event, item, "move")} onPointerMove={moveWindowPointer} onPointerUp={endWindowPointer} onPointerCancel={endWindowPointer} onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest("button")) updateWindow(item.id, { maximized: !item.maximized }); }}>
               <span>{applications.find((app) => app.id === item.app)?.icon}　{item.title}</span>
               <div className="window-actions">
                 <button aria-label="Minimize" onClick={() => updateWindow(item.id, { minimized: true })}>−</button>
