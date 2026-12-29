@@ -61,3 +61,8 @@ Media Player scans the current user's existing IndexedDB workspace Music and Vid
 ## Camera application
 
 Camera uses the browser MediaDevices API after the user explicitly starts it. It supports still-photo capture to the current user's Pictures folder and MediaRecorder video capture to Videos, where the Media Player can access compatible recordings. Camera tracks are stopped when the app unmounts or the user turns the camera off. Browser permissions, secure-context requirements, available devices, recording MIME types, and codec support are controlled by the browser and hardware. Camera content remains in the local IndexedDB workspace; no remote upload is performed.
+
+
+## Snipping Tool
+
+Snipping Tool uses the browser Screen Capture API (`getDisplayMedia`) after the user explicitly starts capture. It previews the selected display, window, or browser tab and captures a PNG still into the current user's Pictures folder. It does not record system audio or video and does not upload captured content. Browser support, secure-context requirements, permission prompts, and share-picker behavior are controlled by the browser. The share tracks are stopped when the app unmounts, when the user selects Stop sharing, or when the browser reports that sharing ended.
