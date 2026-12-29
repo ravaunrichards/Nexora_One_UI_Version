@@ -55,3 +55,8 @@ Media Player accepts only an allowlist of audio/video MIME types or recognized f
 ## Camera privacy
 
 Camera does not request access on app launch. The user must select Start camera, which triggers the browser permission prompt when needed. The UI exposes camera-on status and a Turn off camera action; tracks are stopped on unmount. Audio capture is disabled. Captured stills and video recordings are stored in the active user's local workspace through the existing file-size and filename validation. No camera stream or media is sent to a server.
+
+
+## Screen capture privacy
+
+Screen capture is never requested automatically. The user must select Start screen capture and choose a source in the browser-controlled share picker. Audio is disabled; only a still PNG screenshot is saved locally to Pictures. The user can stop sharing from the app or the browser's own sharing indicator. No screenshot or stream is sent to a server.
