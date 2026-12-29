@@ -29,7 +29,7 @@ npm test
 
 ## Current foundation
 
-- Desktop shell with window management.
+- Desktop shell with draggable/resizable application windows, multi-desktop switching, and keyboard shortcuts.
 - Start menu, taskbar, quick settings, notification panel.
 - Edition profile selector with a shared application shell.
 - IndexedDB-backed browser workspace with folders, file upload/drop, download, rename, and delete.
