@@ -38,3 +38,8 @@ The Clock app displays the browser device's local time and date, provides a stop
 ## Historical edition catalogue
 
 The selector includes 64 original NEXORA profiles across Windows 11, Windows 10, Windows 8/8.1, Windows 7, Vista, XP, Windows 2000, ME, 98, 95, NT and 3.x reference generations. NEXORA applies its own generation-level visual backgrounds and icon treatments while retaining one shared application/window manager. The profile names are reference categories, not Microsoft editions, licensed builds, binary compatibility layers, or replicas of proprietary Windows subsystems. User data and application state remain independent of the selected profile.
+
+
+## Paint application
+
+NEXORA Paint uses a browser canvas with pointer/touch drawing, adjustable brush color and size, clear, and PNG export. Drawings remain in the active page session until exported; no cloud or persistent project storage is configured.
