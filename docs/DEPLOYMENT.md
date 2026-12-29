@@ -2,14 +2,14 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and is deployed in Vercel production deployment `dpl_2FJ4q2o6a9MX7tSyUGDxBCsLQZt9`, state READY, aliases mapped without errors. Camera has since been added to main; its production release is pending CI and deployment verification.
+Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and was superseded by the Camera release. Camera implementation commit `14792960046078c4711be553b4eb635852affebc` passed CI run `52598810904` (28/28 tests, TypeScript and Vite build). Follow-up MIME fallback commit `b34b23fa94490fc272a2d428136481ecf738d185` is the current production source.
 
 ## NEXORA standalone
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
 - Application source commit deployed: `5fd3af0c01a94bb5ba638c6b44966e58ac290d6e`.
-- CI run: `52597003077` — 25/25 tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
-- Vercel production deployment: `dpl_HmPyWmrxD32WkWrzUTCnJxynFMQp`, state `READY`, alias error `null`.
+- CI evidence: `52598810904` — 28/28 tests passed, TypeScript and Vite production build passed on camera implementation commit `14792960046078c4711be553b4eb635852affebc`. The exact follow-up source commit `b34b23fa94490fc272a2d428136481ecf738d185` was built by Vercel (TypeScript + Vite); GitHub Actions returned no run for that exact follow-up SHA.
+- Vercel production deployment: `dpl_EyQwiFLbtVw6nEP58EDhapyJH8Hx`, state `READY`, alias error `null`.
 - Production aliases: https://nexora-os-mu.vercel.app and https://nexora-os-ravaunrichards.vercel.app.
 - Vercel build log confirms `tsc --noEmit && vite build` completed successfully. Runtime log query for the latest 30-minute window returned no records.
 - This release adds the Photos app: per-user IndexedDB Pictures gallery, raster image import, preview, download, and Recycle Bin integration. Browser-local only; no cloud sync.
