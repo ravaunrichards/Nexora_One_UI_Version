@@ -50,3 +50,8 @@ The Photos app accepts a fixed allowlist of raster image MIME types and extensio
 ## Media Player safety and scope
 
 Media Player accepts only an allowlist of audio/video MIME types or recognized filename extensions when MIME metadata is absent. An explicit unrecognized MIME type is rejected rather than trusting the extension. Files are saved through the shared workspace validator (25 MB maximum, safe names, no same-folder duplicate names). Removal moves the file to Recycle Bin. Browser-native playback is sandboxed by the browser; this app does not execute imported files. No media is uploaded to a server.
+
+
+## Camera privacy
+
+Camera does not request access on app launch. The user must select Start camera, which triggers the browser permission prompt when needed. The UI exposes camera-on status and a Turn off camera action; tracks are stopped on unmount. Audio capture is disabled. Captured stills and video recordings are stored in the active user's local workspace through the existing file-size and filename validation. No camera stream or media is sent to a server.
