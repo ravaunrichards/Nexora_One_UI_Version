@@ -1,0 +1,44 @@
+# NEXORA OS
+
+NEXORA OS is an original, browser-based operating environment designed to run independently and integrate with TIKORA.
+
+## Project status
+
+This repository was empty when implementation began. This initial commit establishes the standalone application foundation. It is **not** a claim that the full NEXORA OS specification is complete or production-ready.
+
+## Principles
+
+- Original NEXORA branding, code, UI, and assets.
+- Windows generations are design and workflow references only; no proprietary Windows binaries or Microsoft branding are redistributed.
+- Shared OS shell with edition profiles rather than duplicated codebases.
+- Browser capability boundaries are explicit: physical shutdown, unrestricted disk access, kernel drivers, and native antivirus require trusted native integration and are not simulated.
+- Standalone operation is independent; TIKORA integration must reuse TIKORA identity and services when configured.
+- Existing TIKORA applications and services must not be rebuilt or modified unnecessarily.
+
+## Development
+
+Requires Node.js 24 or later.
+
+```bash
+npm install
+npm run dev
+npm run typecheck
+npm run build
+npm test
+```
+
+## Current foundation
+
+- Desktop shell with window management.
+- Start menu, taskbar, quick settings, notification panel.
+- Edition profile selector with a shared application shell.
+- Browser-safe virtual workspace model and explicit capability notices.
+- Responsive layout and keyboard-accessible controls.
+
+## Planned integration
+
+The TIKORA integration must be completed against the existing TIKORA application architecture and verified using its current authentication, profile, permissions, and deployment systems. Do not embed a production URL until the standalone service has been deployed and verified.
+
+## Documentation
+
+See `docs/ARCHITECTURE.md`, `docs/SECURITY-AND-CAPABILITIES.md`, and `docs/COMPLETION-REGISTER.md`.
