@@ -103,3 +103,11 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - The initial Render Git source event did not arrive automatically; the deployment was then explicitly triggered through the connected Render integration.
 - NEXORA standalone production deployment `dpl_68JKzsJpDsc3EXdWm69oiPQxRg4f` is `READY` and includes alias `nexora-os-mu.vercel.app`.
 - This verifies deployment state and source linkage, but not a full interactive browser test of login, iframe handshake, app operation and return-to-TIKORA flow.
+
+
+## Historical edition catalogue production release
+
+- Source commit: `40711866a38835d24211b31806581b65285a9793`.
+- GitHub Actions run `52591778142`: 19/19 unit tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
+- The catalogue includes 64 original NEXORA profiles across current and historical Windows reference generations. One shared NEXORA shell remains; generation-level original visual treatments are applied.
+- Vercel deployment `dpl_B2JPqn19py24J9c5yRedorTP7F9o` reached `READY`; its alias list includes `nexora-os-mu.vercel.app`.
