@@ -168,7 +168,13 @@ export default function App() {
   }
 
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const syncFullscreen = () => {
+      const enabled = Boolean(document.fullscreenElement);
+      setIsFullscreen(enabled);
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: 'NEXORA_FULLSCREEN_REQUEST', enabled }, tikoraOrigin);
+      }
+    };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
   }, []);
