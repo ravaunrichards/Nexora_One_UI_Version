@@ -5,15 +5,15 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | Requirement | Status | Evidence / gap |
 |---|---|---|
 | Standalone repository initialized | Verified | Source committed to main; GitHub tree contains 21 tracked paths |
-| Desktop shell | Implemented; build-verified | `src/App.tsx`, `src/styles.css`; CI typecheck and production build passed |
+| Desktop shell | Implemented; build-verified | `src/App.tsx`, `src/styles.css`; Start menu, taskbar, draggable/resizable windows, virtual desktops, and keyboard shortcuts; manual UX verification still pending |
 | Window open/minimize/maximize/restore/close | Implemented; build-verified, manual UX not verified | Window state in `src/App.tsx` |
-| Window dragging/resizing, virtual desktops, keyboard shortcuts | Implemented on PR #2; CI pending | Pointer-captured movement and resizing with desktop bounds, up to four virtual desktops, Alt+Tab focus cycling, Ctrl+Shift+E Explorer, Ctrl+Shift+S Start, and Escape panel dismissal; real-device pointer/touch UX remains unverified |
+| Window dragging/resizing, virtual desktops, keyboard shortcuts | Merged and CI-verified | Main commit `8a044d7b087fd083a3b99f2edb96058db64602f1`; PR #2 run `52584416918`: 11/11 unit tests, TypeScript, and Vite production build passed. Manual mouse/touch interaction on target devices remains unverified |
 | Start menu and app launcher | Implemented; build-verified, manual UX not verified | Start panel and application catalogue |
 | Taskbar and running-app switcher | Implemented; build-verified, manual UX not verified | Taskbar window controls |
 | Quick settings panel | Partially implemented | Panel exists; several toggles are presentation-only and must not be mistaken for hardware settings |
 | Notification panel | Implemented; build-verified, manual UX not verified | Local empty state and session actions |
 | Edition profiles | Partially implemented | NEXORA 11/10/8/7/Classic; requested historical catalogue and distinct experiences remain |
-| Explorer | Partially implemented; feature branch implementation pending CI | PR #1 adds IndexedDB-backed user-scoped workspace folders/files, upload/drop, download, rename, delete, and quick-access folders. Copy/move/search/archive/share/recycle-bin, cloud sync, and physical disk integration remain incomplete |
+| Explorer | Partially implemented; merged and CI-verified | PR #1 merged as `be2e3983f8ff2aa1370e967646fc148111cc3388`; IndexedDB-backed per-user folders/files, upload/drop, download, rename, delete, and quick-access folders. Copy/move/search/archive/share/recycle-bin, cloud sync, and physical disk integration remain incomplete |
 | Notepad | Implemented; build-verified, manual UX not verified | Local-storage note persistence |
 | Calculator | Implemented; unit-tested | Five Node unit tests pass for precedence, parentheses, unary signs, decimals, malformed input, and division by zero |
 | Task Manager | Partially implemented | Shows NEXORA windows only, not host OS processes |
@@ -24,12 +24,12 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | NEXORA Store | Not implemented | No package catalogue/install/update backend |
 | NEXORA Defender | Not implemented | Native malware protection is not available to a normal web app |
 | Historical editions | Not implemented | No profiles yet for Vista, XP, 2000, ME, 98, 95, NT, or 3.x |
-| TIKORA profile/session-presence bridge | Partially implemented; awaiting final deployment verification | TIKORA `NexoraFeature.tsx` embeds NEXORA with strict origin/source-checked `postMessage`; sends user ID/profile only; sign-out request returns to TIKORA. No bearer token or backend authorization is wired. |
+| TIKORA profile/session-presence bridge | Source implemented; bridge-health PR in CI | TIKORA PR #715 adds a strict origin/source helper, distinguishes iframe load from the NEXORA_READY handshake, and provides timeout/retry UI. It sends user ID/profile only; no bearer token or backend authorization is wired. |
 | TIKORA NEXORA feature route | Implemented; CI verified; production activation pending | `src/App.tsx` includes the NEXORA route, navigation entry, immersive mode, and sign-in requirement. TIKORA CI and Android/website workflow passed; post-CI workflow passed. Render frontend deploy history still showed the previous live commit, so the new route is not yet confirmed live. |
 | Supabase schema and RLS | Not implemented | No NEXORA persistence schema added |
-| Production hosting and deployment | Deployed snapshot; PR #1 not deployed | Latest Vercel production deployment `dpl_5hhhNpntEpyZ7n8KLS525sp6d6BX` is READY at `https://nexora-os-mu.vercel.app`, built from source commit `37815ab9d702b310d9cb54423322633cf4a26529`. GitHub integration is not installed in Vercel, so automatic repository deployment is not linked. PR #1 has not been deployed. Render service creation was rejected because the workspace reached its 25-service Hobby limit. |
-| Automated build/typecheck/test | Main CI verified; PR #1 verification pending | GitHub Actions run `52583124367` passed for main commit `37815ab9d702b310d9cb54423322633cf4a26529`. The newer main run for `c4b7fb6c17d517b406238b51d495bb2e87650aa1` and the PR #1 run must also pass before merge/release. PR #1 adds three workspace validation tests. |
-| Security review | Partial | Browser boundaries documented; calculator uses a safe parser; TIKORA profile bridge validates exact origin and source and sends no bearer token. PR #1 scopes IndexedDB per user and enforces filename and 25 MB upload limits. Dependency audit passed with 0 vulnerabilities in the latest successful CI install; production headers and full security review not verified |
+| Production hosting and deployment | Deployed and Vercel-alias verified | Production deployment `dpl_Aoc7tkEpwtEY7uVz9uivkkmq6QoZ` is READY and mapped to `https://nexora-os-mu.vercel.app`, built from main commit `8a044d7b087fd083a3b99f2edb96058db64602f1`. Vercel Git deployment context is not linked for automatic repository deploys; exact commits were deployed explicitly. TIKORA Render frontend remains on older commit `a3eb99a`; integrated production activation is pending Render's automatic deploy. |
+| Automated build/typecheck/test | Main CI verified | GitHub Actions run `52584743376` passed for main commit `8a044d7b087fd083a3b99f2edb96058db64602f1`: 11/11 unit tests, TypeScript, Vite production build, and dependency audit with 0 vulnerabilities. PR #1 exact-head run `52583456275` also passed before merge. |
+| Security review | Partial | Calculator uses a safe parser; bridge validates exact NEXORA origin and iframe source and sends no bearer token; Explorer scopes IndexedDB by user and enforces filename validation and a 25 MB per-file limit. CI dependency audit reports 0 vulnerabilities. Production headers, CSP review, server-side authorization, and full security review remain unverified |
 | Documentation | Partial | Architecture and capability boundary docs added |
 
 ## Closure decision
