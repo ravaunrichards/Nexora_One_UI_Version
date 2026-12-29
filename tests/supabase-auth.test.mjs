@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const auth = readFileSync(new URL('../src/services/supabase-auth.ts', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-const tikora = readFileSync(new URL('../../Tikora/src/NexoraFeature.tsx', import.meta.url), 'utf8');
 test('NEXORA standalone auth uses the shared Supabase Auth project and persists refreshable sessions only for standalone mode', () => {
   assert.match(auth, /VITE_SUPABASE_URL/);
   assert.match(auth, /VITE_SUPABASE_PUBLISHABLE_KEY/);
