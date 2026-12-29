@@ -15,6 +15,7 @@ test('embedded NEXORA validates the TIKORA access token against Supabase before 
   assert.match(auth, /authRequest<NexoraAuthUser>\('\/user', accessToken\)/);
   assert.match(auth, /user\.id !== expectedUserId/);
   assert.match(app, /verifyTikoraBridgeSession\(payload\.accessToken, payload\.userId\)/);
+  assert.match(app, /payload\.expiresAt <= Math\.floor\(Date\.now\(\) \/ 1000\)/);
   assert.match(app, /event\.origin !== tikoraOrigin \|\| event\.source !== window\.parent/);
 });
 test('cloud preferences are persisted through the owner-protected NEXORA settings table', () => {
