@@ -7,6 +7,7 @@ import PhotosApp from './PhotosApp';
 import MediaPlayerApp from './MediaPlayerApp';
 import CameraApp from './CameraApp';
 import SnippingToolApp from './SnippingToolApp';
+import VoiceRecorderApp from './VoiceRecorderApp';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
 import { filterApplications } from './utils/app-search';
@@ -14,7 +15,7 @@ import { appearanceStorageKey, DEFAULT_APPEARANCE, normalizeAppearanceSettings, 
 import './desktop-viewport.css';
 
 type EditionId = string;
-type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager' | 'clock' | 'calendar' | 'paint' | 'photos' | 'media-player' | 'camera' | 'snipping-tool';
+type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager' | 'clock' | 'calendar' | 'paint' | 'photos' | 'media-player' | 'camera' | 'snipping-tool' | 'voice-recorder';
 type WindowState = { id: number; app: AppId; title: string; minimized: boolean; maximized: boolean; x: number; y: number; width: number; height: number; desktopId: number };
 type VirtualDesktop = { id: number; name: string };
 type PointerOperation = { id: number; pointerId: number; mode: 'move' | 'resize'; startX: number; startY: number; originX: number; originY: number; originWidth: number; originHeight: number };
@@ -99,7 +100,8 @@ const applications: { id: AppId; name: string; icon: string; description: string
   { id: 'photos', name: 'Photos', icon: '▣', description: 'Browse, preview and manage workspace images' },
   { id: 'media-player', name: 'Media Player', icon: '♫', description: 'Play audio and video from your workspace' },
   { id: 'camera', name: 'Camera', icon: '◎', description: 'Take photos and record videos' },
-  { id: 'snipping-tool', name: 'Snipping Tool', icon: '▧', description: 'Capture a screen, window or tab' }
+  { id: 'snipping-tool', name: 'Snipping Tool', icon: '▧', description: 'Capture a screen, window or tab' },
+  { id: 'voice-recorder', name: 'Voice Recorder', icon: '🎙', description: 'Record audio to your Music folder' }
 ];
 
 const notesKey = 'nexora.workspace.notes.v1';
@@ -411,6 +413,7 @@ export default function App() {
               {item.app === 'media-player' && <MediaPlayerApp userId={bridgeSession?.userId} />}
               {item.app === 'camera' && <CameraApp userId={bridgeSession?.userId} />}
               {item.app === 'snipping-tool' && <SnippingToolApp userId={bridgeSession?.userId} />}
+              {item.app === 'voice-recorder' && <VoiceRecorderApp userId={bridgeSession?.userId} />}
               {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose how NEXORA looks in this browser workspace.</p><section className="settings-section"><h3>Theme</h3><div className="setting-choice-row"><button className={appearance.theme === 'dark' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'dark'} onClick={() => updateAppearance('theme', 'dark')}>Dark</button><button className={appearance.theme === 'light' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'light'} onClick={() => updateAppearance('theme', 'light')}>Light</button></div></section><section className="settings-section"><h3>Wallpaper</h3><div className="wallpaper-choice-grid">{([{id:'aurora',label:'Aurora'},{id:'midnight',label:'Midnight'},{id:'ocean',label:'Ocean'},{id:'sunrise',label:'Sunrise'}] as const).map((option) => <button key={option.id} className={appearance.wallpaper === option.id ? 'wallpaper-choice selected' : 'wallpaper-choice'} aria-pressed={appearance.wallpaper === option.id} onClick={() => updateAppearance('wallpaper', option.id)}><span className={'wallpaper-swatch wallpaper-swatch-' + option.id} /><b>{option.label}</b></button>)}</div></section><section className="settings-section"><h3>Accent color</h3><div className="accent-choice-row">{([{id:'blue',label:'Blue'},{id:'violet',label:'Violet'},{id:'teal',label:'Teal'},{id:'orange',label:'Orange'}] as const).map((option) => <button key={option.id} className={'accent-choice accent-swatch-' + option.id + (appearance.accent === option.id ? ' selected' : '')} aria-label={option.label + ' accent'} aria-pressed={appearance.accent === option.id} onClick={() => updateAppearance('accent', option.id)} />)}</div></section><section className="settings-section"><h3>NEXORA edition</h3><p>Switch the original NEXORA edition profile. Your workspace files remain available.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div></section><p className="muted-note">Appearance preferences are saved in this browser for the active TIKORA user. They do not change your phone's system theme or wallpaper. Native device controls require a separately installed trusted companion.</p></div>}
               {item.app === 'notepad' && <div className="notepad-view"><div className="notepad-toolbar"><span>Saved automatically in this browser</span><button onClick={() => setNotes('')}>Clear note</button></div><textarea aria-label="NEXORA Notepad" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Start writing..." /></div>}
               {item.app === 'calculator' && <div className="calculator-view"><input aria-label="Calculator display" value={calculatorValue} onChange={(event) => setCalculatorValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') evaluateCalculator(); }} /><div className="calculator-keys">{['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','C','+','%','='].map((key) => <button key={key} onClick={() => key === '=' ? evaluateCalculator() : key === 'C' ? setCalculatorValue('0') : setCalculatorValue((value) => value === '0' ? key : value + (key === '×' ? '*' : key === '÷' ? '/' : key === '−' ? '-' : key))}>{key}</button>)}</div></div>}
