@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
+import { formatDuration, parseTimerMinutes } from './utils/clock';
 
-function formatDuration(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const hours = Math.floor(safe / 3600);
-  const minutes = Math.floor((safe % 3600) / 60);
-  const seconds = safe % 60;
-  return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
-}
 
 export default function ClockApp() {
   const [now, setNow] = useState(() => new Date());
@@ -44,12 +38,12 @@ export default function ClockApp() {
   }, [timerRunning, timerRemaining]);
 
   function startTimer() {
-    const minutes = Number(timerInput);
-    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) {
+    const seconds = parseTimerMinutes(timerInput);
+    if (seconds === null) {
       setTimerMessage('Enter a duration from 1 to 1,440 minutes.');
       return;
     }
-    setTimerRemaining(Math.floor(minutes * 60));
+    setTimerRemaining(seconds);
     setTimerMessage('');
     setTimerRunning(true);
   }
