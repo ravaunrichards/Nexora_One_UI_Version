@@ -8,9 +8,9 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | Desktop shell | Implemented; build-verified | `src/App.tsx`, `src/styles.css`; Start menu, taskbar, draggable/resizable windows, virtual desktops, and keyboard shortcuts; manual UX verification still pending |
 | Window open/minimize/maximize/restore/close | Implemented; build-verified, manual UX not verified | Window state in `src/App.tsx` |
 | Window dragging/resizing, virtual desktops, keyboard shortcuts | Merged and CI-verified | Main commit `8a044d7b087fd083a3b99f2edb96058db64602f1`; PR #2 run `52584416918`: 11/11 unit tests, TypeScript, and Vite production build passed. Manual mouse/touch interaction on target devices remains unverified |
-| Start menu and app launcher | Implemented; build-verified, manual UX not verified | Start panel and application catalogue |
+| Start menu and app launcher | Implemented; app search on PR #3 pending CI | Start panel, app catalogue, search by app name/description, taskbar Search opens Start search; manual UX not verified |
 | Taskbar and running-app switcher | Implemented; build-verified, manual UX not verified | Taskbar window controls |
-| Quick settings panel | Partially implemented | Panel exists; several toggles are presentation-only and must not be mistaken for hardware settings |
+| Quick settings panel | Partially implemented; new session controls on PR #3 | Brightness and Night Light affect the NEXORA desktop; Focus suppresses the notification panel; Battery Saver caps interface brightness. Network/Bluetooth are explicitly session indicators only, not host hardware controls; volume and native device controls remain unavailable |
 | Notification panel | Implemented; build-verified, manual UX not verified | Local empty state and session actions |
 | Edition profiles | Partially implemented | NEXORA 11/10/8/7/Classic; requested historical catalogue and distinct experiences remain |
 | Explorer | Partially implemented; merged and CI-verified | PR #1 merged as `be2e3983f8ff2aa1370e967646fc148111cc3388`; IndexedDB-backed per-user folders/files, upload/drop, download, rename, delete, and quick-access folders. Copy/move/search/archive/share/recycle-bin, cloud sync, and physical disk integration remain incomplete |
