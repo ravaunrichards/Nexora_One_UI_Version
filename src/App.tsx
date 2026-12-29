@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
 import { filterApplications } from './utils/app-search';
 import { appearanceStorageKey, DEFAULT_APPEARANCE, normalizeAppearanceSettings, type AppearanceSettings } from './utils/appearance-settings';
+import './desktop-viewport.css';
 
 type EditionId = string;
 type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager' | 'clock' | 'calendar' | 'paint' | 'photos';
@@ -144,6 +145,23 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [quickSettings, setQuickSettings] = useState({ network: false, bluetooth: false, focus: false, nightLight: false, batterySaver: false });
   const [brightness, setBrightness] = useState(80);
+  const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    } catch {
+      // Embedded deployments must grant iframe fullscreen permission; keep the in-app desktop usable otherwise.
+      window.parent.postMessage({ type: 'NEXORA_FULLSCREEN_REQUEST', enabled: !isFullscreen }, tikoraOrigin);
+    }
+  }
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
@@ -337,7 +355,7 @@ export default function App() {
         <div className="brand-lockup"><span className="brand-mark">N</span><span><b>NEXORA</b><small>OPERATING ENVIRONMENT</small></span></div>
         <div className="topline-actions">
           {bridgeSession ? <span className="identity-chip" title={bridgeSession.username ? '@' + bridgeSession.username : bridgeSession.userId}>{bridgeSession.avatarUrl ? <img src={bridgeSession.avatarUrl} alt="" /> : <span className="identity-initial">{bridgeSession.displayName.slice(0, 1).toUpperCase()}</span>}<span>{bridgeSession.displayName}</span><button onClick={() => window.parent.postMessage({ type: 'NEXORA_SIGNOUT_REQUEST' }, tikoraOrigin)}>Sign out</button></span> : window.parent !== window ? <span className="identity-chip">Connecting to TIKORA…</span> : <span className="identity-chip">Standalone workspace</span>}
-          <div className="edition-pill">{activeEdition.name}</div>
+          <div className="edition-pill">{activeEdition.name}</div><button className="desktop-fullscreen-toggle" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit full screen" : "Enter full screen"} title={isFullscreen ? "Exit full screen" : "Enter full screen"}>{isFullscreen ? "⛶" : "⛶"}</button>
         </div>
       </div>
 
