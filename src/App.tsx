@@ -7,7 +7,87 @@ import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/win
 import { filterApplications } from './utils/app-search';
 import { appearanceStorageKey, DEFAULT_APPEARANCE, normalizeAppearanceSettings, type AppearanceSettings } from './utils/appearance-settings';
 
-type EditionId = 'nexora-11' | 'nexora-10' | 'nexora-8' | 'nexora-7' | 'nexora-classic';
+type EditionId = string;
+type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager' | 'clock' | 'calendar';
+type WindowState = { id: number; app: AppId; title: string; minimized: boolean; maximized: boolean; x: number; y: number; width: number; height: number; desktopId: number };
+type VirtualDesktop = { id: number; name: string };
+type PointerOperation = { id: number; pointerId: number; mode: 'move' | 'resize'; startX: number; startY: number; originX: number; originY: number; originWidth: number; originHeight: number };
+
+const editions: { id: EditionId; name: string; subtitle: string }[] = [
+  { id: 'nexora-11', name: 'NEXORA 11', subtitle: 'Default modern NEXORA edition' },
+  { id: 'nexora-11-home', name: 'NEXORA 11 Home', subtitle: 'Windows 11 Home reference profile' },
+  { id: 'nexora-11-home-single-language', name: 'NEXORA 11 Home Single Language', subtitle: 'Single-language Home reference profile' },
+  { id: 'nexora-11-pro', name: 'NEXORA 11 Pro', subtitle: 'Professional productivity reference profile' },
+  { id: 'nexora-11-pro-n', name: 'NEXORA 11 Pro N', subtitle: 'Professional N reference profile' },
+  { id: 'nexora-11-pro-education', name: 'NEXORA 11 Pro Education', subtitle: 'Education professional reference profile' },
+  { id: 'nexora-11-education', name: 'NEXORA 11 Education', subtitle: 'Education reference profile' },
+  { id: 'nexora-11-enterprise', name: 'NEXORA 11 Enterprise', subtitle: 'Enterprise reference profile' },
+  { id: 'nexora-11-enterprise-n', name: 'NEXORA 11 Enterprise N', subtitle: 'Enterprise N reference profile' },
+  { id: 'nexora-11-pro-workstations', name: 'NEXORA 11 Pro for Workstations', subtitle: 'Workstation reference profile' },
+  { id: 'nexora-11-enterprise-ltsc', name: 'NEXORA 11 Enterprise LTSC', subtitle: 'Long-term servicing reference profile' },
+  { id: 'nexora-11-iot-enterprise', name: 'NEXORA 11 IoT Enterprise', subtitle: 'IoT enterprise reference profile' },
+  { id: 'nexora-11-se', name: 'NEXORA 11 SE', subtitle: 'Education-focused SE reference profile' },
+  { id: 'nexora-10', name: 'NEXORA 10', subtitle: 'Windows 10 generation profile' },
+  { id: 'nexora-10-home', name: 'NEXORA 10 Home', subtitle: 'Windows 10 Home reference profile' },
+  { id: 'nexora-10-home-single-language', name: 'NEXORA 10 Home Single Language', subtitle: 'Windows 10 single-language Home reference profile' },
+  { id: 'nexora-10-pro', name: 'NEXORA 10 Pro', subtitle: 'Windows 10 Professional reference profile' },
+  { id: 'nexora-10-pro-n', name: 'NEXORA 10 Pro N', subtitle: 'Windows 10 Pro N reference profile' },
+  { id: 'nexora-10-pro-education', name: 'NEXORA 10 Pro Education', subtitle: 'Windows 10 Pro Education reference profile' },
+  { id: 'nexora-10-education', name: 'NEXORA 10 Education', subtitle: 'Windows 10 Education reference profile' },
+  { id: 'nexora-10-enterprise', name: 'NEXORA 10 Enterprise', subtitle: 'Windows 10 Enterprise reference profile' },
+  { id: 'nexora-10-enterprise-n', name: 'NEXORA 10 Enterprise N', subtitle: 'Windows 10 Enterprise N reference profile' },
+  { id: 'nexora-10-pro-workstations', name: 'NEXORA 10 Pro for Workstations', subtitle: 'Windows 10 workstation reference profile' },
+  { id: 'nexora-10-enterprise-ltsc', name: 'NEXORA 10 Enterprise LTSC', subtitle: 'Windows 10 LTSC reference profile' },
+  { id: 'nexora-10-iot-enterprise', name: 'NEXORA 10 IoT Enterprise', subtitle: 'Windows 10 IoT reference profile' },
+  { id: 'nexora-10-s-mode', name: 'NEXORA 10 S Mode', subtitle: 'Windows 10 S Mode reference profile' },
+  { id: 'nexora-8', name: 'NEXORA 8 / 8.1', subtitle: 'Windows 8 generation profile' },
+  { id: 'nexora-8-standard', name: 'NEXORA 8 Standard', subtitle: 'Windows 8 Standard reference profile' },
+  { id: 'nexora-8-pro', name: 'NEXORA 8 Pro', subtitle: 'Windows 8 Pro reference profile' },
+  { id: 'nexora-8-enterprise', name: 'NEXORA 8 Enterprise', subtitle: 'Windows 8 Enterprise reference profile' },
+  { id: 'nexora-8-single-language', name: 'NEXORA 8 Single Language', subtitle: 'Windows 8 Single Language reference profile' },
+  { id: 'nexora-8-pro-media-center', name: 'NEXORA 8 Pro with Media Center', subtitle: 'Windows 8 media center reference profile' },
+  { id: 'nexora-7', name: 'NEXORA 7', subtitle: 'Windows 7 generation profile' },
+  { id: 'nexora-7-starter', name: 'NEXORA 7 Starter', subtitle: 'Windows 7 Starter reference profile' },
+  { id: 'nexora-7-home-basic', name: 'NEXORA 7 Home Basic', subtitle: 'Windows 7 Home Basic reference profile' },
+  { id: 'nexora-7-home-premium', name: 'NEXORA 7 Home Premium', subtitle: 'Windows 7 Home Premium reference profile' },
+  { id: 'nexora-7-professional', name: 'NEXORA 7 Professional', subtitle: 'Windows 7 Professional reference profile' },
+  { id: 'nexora-7-enterprise', name: 'NEXORA 7 Enterprise', subtitle: 'Windows 7 Enterprise reference profile' },
+  { id: 'nexora-7-ultimate', name: 'NEXORA 7 Ultimate', subtitle: 'Windows 7 Ultimate reference profile' },
+  { id: 'nexora-vista', name: 'NEXORA Vista', subtitle: 'Windows Vista generation profile' },
+  { id: 'nexora-vista-starter', name: 'NEXORA Vista Starter', subtitle: 'Vista Starter reference profile' },
+  { id: 'nexora-vista-home-basic', name: 'NEXORA Vista Home Basic', subtitle: 'Vista Home Basic reference profile' },
+  { id: 'nexora-vista-home-premium', name: 'NEXORA Vista Home Premium', subtitle: 'Vista Home Premium reference profile' },
+  { id: 'nexora-vista-business', name: 'NEXORA Vista Business', subtitle: 'Vista Business reference profile' },
+  { id: 'nexora-vista-enterprise', name: 'NEXORA Vista Enterprise', subtitle: 'Vista Enterprise reference profile' },
+  { id: 'nexora-vista-ultimate', name: 'NEXORA Vista Ultimate', subtitle: 'Vista Ultimate reference profile' },
+  { id: 'nexora-xp', name: 'NEXORA XP', subtitle: 'Windows XP generation profile' },
+  { id: 'nexora-xp-home', name: 'NEXORA XP Home', subtitle: 'XP Home reference profile' },
+  { id: 'nexora-xp-professional', name: 'NEXORA XP Professional', subtitle: 'XP Professional reference profile' },
+  { id: 'nexora-xp-media-center', name: 'NEXORA XP Media Center', subtitle: 'XP Media Center reference profile' },
+  { id: 'nexora-xp-tablet', name: 'NEXORA XP Tablet PC', subtitle: 'XP Tablet PC reference profile' },
+  { id: 'nexora-xp-starter', name: 'NEXORA XP Starter', subtitle: 'XP Starter reference profile' },
+  { id: 'nexora-xp-x64', name: 'NEXORA XP Professional x64', subtitle: 'XP Professional x64 reference profile' },
+  { id: 'nexora-2000', name: 'NEXORA 2000', subtitle: 'Windows 2000 generation profile' },
+  { id: 'nexora-2000-professional', name: 'NEXORA 2000 Professional', subtitle: 'Windows 2000 Professional reference profile' },
+  { id: 'nexora-2000-server', name: 'NEXORA 2000 Server', subtitle: 'Windows 2000 Server reference profile' },
+  { id: 'nexora-2000-advanced-server', name: 'NEXORA 2000 Advanced Server', subtitle: 'Windows 2000 Advanced Server reference profile' },
+  { id: 'nexora-2000-datacenter', name: 'NEXORA 2000 Datacenter Server', subtitle: 'Windows 2000 Datacenter reference profile' },
+  { id: 'nexora-me', name: 'NEXORA ME', subtitle: 'Windows ME generation profile' },
+  { id: 'nexora-98', name: 'NEXORA 98', subtitle: 'Windows 98 generation profile' },
+  { id: 'nexora-95', name: 'NEXORA 95', subtitle: 'Windows 95 generation profile' },
+  { id: 'nexora-nt', name: 'NEXORA NT', subtitle: 'Windows NT generation profile' },
+  { id: 'nexora-3', name: 'NEXORA 3.x', subtitle: 'Windows 3.x generation profile' },
+  { id: 'nexora-classic', name: 'NEXORA Classic', subtitle: 'Original minimal retro workspace' },
+];port { evaluateExpression } from './utils/arithmetic.js';
+import ExplorerApp from './ExplorerApp';
+import ClockApp from './ClockApp';
+import CalendarApp from './CalendarApp';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
+import { filterApplications } from './utils/app-search';
+import { appearanceStorageKey, DEFAULT_APPEARANCE, normalizeAppearanceSettings, type AppearanceSettings } from './utils/appearance-settings';
+
+type EditionId = string;
 type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager' | 'clock' | 'calendar';
 type WindowState = { id: number; app: AppId; title: string; minimized: boolean; maximized: boolean; x: number; y: number; width: number; height: number; desktopId: number };
 type VirtualDesktop = { id: number; name: string };
