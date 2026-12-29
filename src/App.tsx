@@ -35,6 +35,47 @@ function readEdition(): EditionId {
   } catch { return 'nexora-11'; }
 }
 
+function evaluateExpression(source: string): number {
+  const tokens = source.match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g) ?? [];
+  if (tokens.join('') !== source.replace(/\\s+/g, '')) throw new Error('Invalid expression');
+  let position = 0;
+  const expression = (): number => {
+    let value = term();
+    while (tokens[position] === '+' || tokens[position] === '-') {
+      const operator = tokens[position++];
+      const right = term();
+      value = operator === '+' ? value + right : value - right;
+    }
+    return value;
+  };
+  const factor = (): number => {
+    const token = tokens[position++];
+    if (token === '+') return factor();
+    if (token === '-') return -factor();
+    if (token === '(') {
+      const value = expression();
+      if (tokens[position++] !== ')') throw new Error('Missing closing parenthesis');
+      return value;
+    }
+    const value = Number(token);
+    if (!token || !Number.isFinite(value)) throw new Error('Invalid number');
+    return value;
+  };
+  const term = (): number => {
+    let value = factor();
+    while (['*', '/', '%'].includes(tokens[position] ?? '')) {
+      const operator = tokens[position++];
+      const right = factor();
+      if ((operator === '/' || operator === '%') && right === 0) throw new Error('Division by zero');
+      value = operator === '*' ? value * right : operator === '/' ? value / right : value % right;
+    }
+    return value;
+  };
+  const result = expression();
+  if (position !== tokens.length || !Number.isFinite(result)) throw new Error('Invalid result');
+  return result;
+}
+
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(readEdition);
   const [windows, setWindows] = useState<WindowState[]>([]);
@@ -63,7 +104,6 @@ export default function App() {
   }, [edition]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
-  const activeWindow = windows.find((item) => item.id === activeId && !item.minimized);
 
   function launch(app: AppId) {
     const existing = windows.find((item) => item.app === app);
@@ -92,14 +132,8 @@ export default function App() {
   }
 
   function evaluateCalculator() {
-    if (!/^[0-9+\-*/(). %]+$/.test(calculatorValue)) {
-      setCalculatorValue('Invalid expression');
-      return;
-    }
-    try {
-      const result = Function('"use strict"; return (' + calculatorValue + ')')() as unknown;
-      setCalculatorValue(typeof result === 'number' && Number.isFinite(result) ? String(result) : 'Invalid result');
-    } catch { setCalculatorValue('Invalid expression'); }
+    try { setCalculatorValue(String(evaluateExpression(calculatorValue))); }
+    catch { setCalculatorValue('Invalid expression'); }
   }
 
   return (
