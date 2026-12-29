@@ -220,8 +220,21 @@ export default function App() {
     const handleStorage = (event: StorageEvent) => {
       if (event.key === 'nexora.auth.session.v1') void restoreStandaloneSession().then((user) => { if (active) setStandaloneUser(user); }).catch(() => { if (active) setStandaloneUser(null); });
     };
+    const handleAuthChange = (event: Event) => {
+      if (active) setStandaloneUser((event as CustomEvent<NexoraAuthUser | null>).detail ?? null);
+    };
+    const handleFocus = () => {
+      void restoreStandaloneSession().then((user) => { if (active) setStandaloneUser(user); }).catch(() => { if (active) setStandaloneUser(null); });
+    };
     window.addEventListener('storage', handleStorage);
-    return () => { active = false; window.removeEventListener('storage', handleStorage); };
+    window.addEventListener('nexora-auth-changed', handleAuthChange);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('nexora-auth-changed', handleAuthChange);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, []);
 
   useEffect(() => {
