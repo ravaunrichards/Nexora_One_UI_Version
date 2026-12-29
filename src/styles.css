@@ -47,3 +47,20 @@
 .add-desktop{min-width:27px;height:27px;border:1px dashed #ffffff38;font-size:15px}
 .add-desktop:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:650px){.virtual-desktop-switcher{max-width:112px}.virtual-desktop button{font-size:8px;padding:5px 5px}.virtual-desktop .remove-desktop{display:none}.add-desktop{min-width:23px;height:25px;padding:2px}}
+
+
+/* NEXORA desktop interaction controls */
+.app-window{resize:none}
+.window-titlebar{cursor:grab;touch-action:none;user-select:none}
+.window-titlebar:active{cursor:grabbing}
+.window-resize-handle{position:absolute;right:2px;bottom:2px;width:18px;height:18px;z-index:4;cursor:nwse-resize;touch-action:none}
+.window-resize-handle:after{content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-right:2px solid #8b9bb1;border-bottom:2px solid #8b9bb1;opacity:.8}
+.virtual-desktop-switcher{display:flex;align-items:center;gap:4px;max-width:260px;min-width:0;overflow:auto}
+.virtual-desktop{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #ffffff1c;border-radius:8px;background:#ffffff08;white-space:nowrap}
+.virtual-desktop.active{border-color:#78baff88;background:#ffffff16}
+.virtual-desktop button,.add-desktop{border:0;border-radius:5px;background:transparent;color:#dceaff;padding:6px 8px;font-size:9px}
+.virtual-desktop button:hover,.add-desktop:hover{background:#ffffff18}
+.virtual-desktop .remove-desktop{padding:4px 6px;color:#a8bad3}
+.add-desktop{min-width:27px;height:27px;border:1px dashed #ffffff38;font-size:15px}
+.add-desktop:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:650px){.virtual-desktop-switcher{max-width:112px}.virtual-desktop button{font-size:8px;padding:5px 5px}.virtual-desktop .remove-desktop{display:none}.add-desktop{min-width:23px;height:25px;padding:2px}}
