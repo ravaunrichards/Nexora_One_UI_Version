@@ -46,3 +46,20 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 ## Closure decision
 
 **Not complete; full NEXORA OS production readiness has not been achieved.** The standalone application, shared Supabase authentication foundation, private user-preference persistence, and two-way TIKORA SSO bridge are implemented, CI-verified and deployed to Vercel and Render. The database migration and owner-only RLS were applied and inspected. However, real-user sign-in, cloud-settings CRUD, and the integrated browser journey have not been exercised in an interactive browser session. The full Office suite, Mail Harbor, Browser, Store, Defender, Device Manager, complete Settings/Control Panel, NEXORA administration, cloud file sync/backup, full historical-edition behavior and native companion remain unfinished. Browser-only physical-device and kernel capabilities are not available to this web application. The completion gates remain open; do not declare final closure.
+
+
+## NEXORA branch audit
+
+The GitHub branch inventory on 2026-12-29 showed seven unmerged feature branches and zero open pull requests:
+
+| Branch | Ahead / behind main | Audit result |
+|---|---:|---|
+| `feature/fullscreen-desktop-viewport` | 3 / 86 | Desktop viewport CSS matches main; App.tsx is an older, smaller version. Not merged to avoid rolling back newer shell and app integrations. |
+| `feature/nexora-desktop-window-manager` | 10 / 156 | Window-manager utility matches main; App.tsx is an older version. Not merged. |
+| `feature/nexora-explorer-operations` | 11 / 151 | ExplorerApp, workspace-store and workspace-operation tests match main. Not merged; implementation is already present on main. |
+| `feature/nexora-os-core-expansion` | 23 / 160 | ExplorerApp is older and smaller than main; no newer implementation to merge. Not merged. |
+| `feature/nexora-personalization-settings` | 7 / 148 | Appearance-settings utility matches main; App.tsx is older. Not merged. |
+| `feature/nexora-search-quick-settings` | 7 / 152 | App-search utility matches main; App.tsx is older. Not merged. |
+| `feature/nexora-viewport-latest-main` | 3 / 73 | Desktop viewport CSS matches main; App.tsx is older. Not merged. |
+
+These branches are retained to preserve repository history and user work. Their useful utility/source changes inspected above are already represented on main; the older App/Explorer snapshots are not safe merge candidates. No branch was deleted. The TIKORA repository contains many unrelated historical feature branches; the NEXORA integration changes were committed and deployed from TIKORA `main`, with no open pull requests.
