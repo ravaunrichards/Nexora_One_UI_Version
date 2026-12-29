@@ -18,6 +18,7 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | Clock | Implemented; CI build-verified | Local local-time clock, stopwatch and countdown timer in `src/ClockApp.tsx`; browser-page lifetime limitation is disclosed |
 | Calendar | Implemented; CI build-verified | Month navigation, day selection, local event create/delete, per-user browser storage in `src/CalendarApp.tsx`; no cloud sync or cross-device calendar integration |
 | Calculator | Implemented; unit-tested | Five Node unit tests pass for precedence, parentheses, unary signs, decimals, malformed input, and division by zero |
+| Paint | Implemented; build verification pending | Pointer/touch drawing canvas with brush color and size controls, clear, and PNG export; no cloud persistence |
 | Task Manager | Partially implemented | Shows NEXORA windows only, not host OS processes |
 | Settings | Partially implemented; personalization merged and deployed | Per-user dark/light theme, four wallpapers, four accent palettes, and edition preferences are persisted in browser storage. System sounds/ringtones, full settings categories, host hardware controls, updates, backup and recovery remain incomplete |
 | Office suite | Not implemented | Writer, Sheets, Slides, PDF and related applications remain |
