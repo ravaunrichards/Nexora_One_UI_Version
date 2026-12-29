@@ -12,7 +12,8 @@ import {
 
 type Breadcrumb = { id: string | null; name: string };
 
-export default function ExplorerApp() {
+export default function ExplorerApp({ userId }: { userId?: string }) {
+  const scope = userId || 'guest';
   const [entries, setEntries] = useState<WorkspaceEntry[]>([]);
   const [rootFolders, setRootFolders] = useState<WorkspaceEntry[]>([]);
   const [path, setPath] = useState<Breadcrumb[]>([{ id: null, name: 'Home' }]);
@@ -23,15 +24,15 @@ export default function ExplorerApp() {
 
   const refresh = useCallback(async () => {
     try {
-      await ensureDefaultWorkspaceFolders();
-      const [items, rootItems] = await Promise.all([listWorkspaceEntries(current.id), listWorkspaceEntries(null)]);
+      await ensureDefaultWorkspaceFolders(scope);
+      const [items, rootItems] = await Promise.all([listWorkspaceEntries(current.id, scope), listWorkspaceEntries(null, scope)]);
       setEntries(items);
       setRootFolders(rootItems.filter((entry) => entry.type === 'folder'));
       setMessage('');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Workspace storage is unavailable.');
     }
-  }, [current.id]);
+  }, [current.id, scope]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -40,7 +41,7 @@ export default function ExplorerApp() {
     if (!folderName.trim()) return;
     setBusy(true);
     try {
-      await createWorkspaceFolder(folderName, current.id);
+      await createWorkspaceFolder(folderName, current.id, scope);
       setFolderName('');
       await refresh();
     } catch (error) {
@@ -53,7 +54,7 @@ export default function ExplorerApp() {
     let uploaded = 0;
     try {
       for (const file of Array.from(files)) {
-        await saveWorkspaceFile(file, current.id);
+        await saveWorkspaceFile(file, current.id, scope);
         uploaded += 1;
       }
       await refresh();
@@ -71,7 +72,7 @@ export default function ExplorerApp() {
 
   async function download(entry: WorkspaceEntry) {
     try {
-      const saved = await readWorkspaceFile(entry.id);
+      const saved = await readWorkspaceFile(entry.id, scope);
       if (!saved?.blob) throw new Error('The saved file could not be read.');
       const url = URL.createObjectURL(saved.blob);
       const anchor = document.createElement('a');
@@ -88,7 +89,7 @@ export default function ExplorerApp() {
     const value = window.prompt('New name', entry.name);
     if (value === null || value.trim() === entry.name) return;
     try {
-      await renameWorkspaceEntry(entry.id, value);
+      await renameWorkspaceEntry(entry.id, value, scope);
       await refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not rename this item.');
@@ -98,7 +99,7 @@ export default function ExplorerApp() {
   async function remove(entry: WorkspaceEntry) {
     if (!window.confirm(`Delete "${entry.name}" from this browser workspace?`)) return;
     try {
-      await deleteWorkspaceEntry(entry.id);
+      await deleteWorkspaceEntry(entry.id, scope);
       await refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not delete this item.');
