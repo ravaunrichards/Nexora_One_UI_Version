@@ -66,3 +66,8 @@ Camera uses the browser MediaDevices API after the user explicitly starts it. It
 ## Snipping Tool
 
 Snipping Tool uses the browser Screen Capture API (`getDisplayMedia`) after the user explicitly starts capture. It previews the selected display, window, or browser tab and captures a PNG still into the current user's Pictures folder. It does not record system audio or video and does not upload captured content. Browser support, secure-context requirements, permission prompts, and share-picker behavior are controlled by the browser. The share tracks are stopped when the app unmounts, when the user selects Stop sharing, or when the browser reports that sharing ended.
+
+
+## Voice Recorder
+
+Voice Recorder requests microphone access only after the user selects Start recording. It uses the browser MediaRecorder API with a supported audio MIME type (WebM, OGG or MP4 where available), records without camera input, and saves the resulting file in the current user's Music folder. Media Player can play supported recordings. The existing 25 MB workspace file-size limit applies. Browser permissions, codecs and device support vary; no audio is uploaded or synchronized.
