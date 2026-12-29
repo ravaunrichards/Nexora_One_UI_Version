@@ -1,3 +1,35 @@
+# Current verified release — 2026-12-29
+
+This section supersedes older release entries below. Older entries are retained as historical deployment records.
+
+## NEXORA standalone
+
+- Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
+- Application source commit deployed: `5fd3af0c01a94bb5ba638c6b44966e58ac290d6e`.
+- CI run: `52597003077` — 25/25 tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
+- Vercel production deployment: `dpl_HmPyWmrxD32WkWrzUTCnJxynFMQp`, state `READY`, alias error `null`.
+- Production aliases: https://nexora-os-mu.vercel.app and https://nexora-os-ravaunrichards.vercel.app.
+- Vercel build log confirms `tsc --noEmit && vite build` completed successfully. Runtime log query for the latest 30-minute window returned no records.
+- This release adds the Photos app: per-user IndexedDB Pictures gallery, raster image import, preview, download, and Recycle Bin integration. Browser-local only; no cloud sync.
+- A web-viewer fetch of the production page was inaccessible in this environment, so an interactive browser journey was not independently verified.
+
+## TIKORA integration
+
+- TIKORA repository: `ravaunrichards/Tikora`; NEXORA route remains in `src/App.tsx`, with the bridge in `src/NexoraFeature.tsx`.
+- The bridge still uses strict origin and iframe-window validation, passes profile/session-presence fields (not bearer tokens), and handles a distinct close request that returns to TIKORA without signing out.
+- Current live Render frontend deployment: `dep-dcq0b9on74is73e24k60`, service `srv-dckcf13l550s73958itg`, state `live`, source commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`.
+- Older Render deployment `dep-dcq09onlot8c73ekccdg` is deactivated; do not use it as the current live deployment.
+- TIKORA main has since advanced to `f3e28b4d1c6043fd707e87fcb7ae682a26907989`; the live frontend deployment is still pinned to the tested frontend commit above. The latest main commit is a release-trigger commit, not proof of a new frontend build.
+- The source and deployment are verified, but no full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA was performed.
+
+## Remaining production/security caveats
+
+- NEXORA remains a browser-based OS shell, not a native operating system. Physical device power controls, unrestricted disk access, kernel drivers, and native antivirus require a separately designed and trusted native companion.
+- The current TIKORA bridge does not provide backend authorization or cloud persistence. Standalone authentication, Supabase-backed NEXORA data, role-based administration, cloud sync/backup, and cross-device session revocation remain unimplemented.
+- No claim of complete NEXORA OS production readiness or project closure is made by this deployment record.
+
+---
+
 # NEXORA OS deployment
 
 ## Current deployment
