@@ -31,7 +31,9 @@ npm test
 
 - Desktop shell with draggable/resizable application windows, multi-desktop switching, and keyboard shortcuts.
 - Start menu, taskbar, quick settings, notification panel.
-- Edition profile selector with a shared application shell.
+- Edition profile selector with 64 original NEXORA historical-generation and edition profiles using a shared application shell.
+- Clock application with local time, stopwatch and countdown timer.
+- Calendar application with month navigation and per-user local event reminders.
 - IndexedDB-backed browser workspace with folders, file upload/drop, download, rename, and delete.
 - Browser-safe storage model with explicit capability and size-limit notices.
 - Responsive layout and keyboard-accessible controls.
