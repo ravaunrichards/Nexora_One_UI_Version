@@ -12,7 +12,7 @@ export type WorkspaceEntry = {
 export const MAX_WORKSPACE_FILE_BYTES = 25 * 1024 * 1024;
 
 export function normalizeEntryName(value: string): string {
-  const name = value.trim().replace(/[\\/\\0-\\x1f]/g, '').replace(/\\s+/g, ' ');
+  const name = value.trim().replaceAll('/', '').replaceAll(String.fromCharCode(92), '').split('').filter((character) => character.charCodeAt(0) >= 32).join('').replace(/\\s+/g, ' ');
   if (!name || name === '.' || name === '..') throw new Error('Enter a valid name.');
   if (name.length > 120) throw new Error('Names must be 120 characters or fewer.');
   return name;
@@ -118,4 +118,14 @@ export async function deleteWorkspaceEntry(id: string): Promise<void> {
     for (const child of children) await deleteWorkspaceEntry(child.id);
   }
   await withStore('readwrite', (store) => store.delete(id));
+}
+
+export async function ensureDefaultWorkspaceFolders(): Promise<void> {
+  const existing = await listWorkspaceEntries(null);
+  const names = ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos'];
+  for (const name of names) {
+    if (!existing.some((entry) => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      await createWorkspaceFolder(name, null);
+    }
+  }
 }
