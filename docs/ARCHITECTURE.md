@@ -46,3 +46,8 @@ NEXORA Paint uses a browser canvas with pointer/touch drawing, adjustable brush 
 
 
 Clock formatting and countdown-duration validation are isolated in `src/utils/clock.ts` and covered by `tests/clock.test.mjs`. Countdown completion is handled through React effects rather than nested state updates.
+
+
+## Photos application
+
+Photos reads raster images from the Pictures folder in the existing per-user IndexedDB workspace. It supports importing JPG, JPEG, PNG, GIF, WebP, AVIF and BMP files, image previews, downloads, and moving unwanted images to the existing Recycle Bin. SVG is intentionally excluded from image preview. Object URLs are revoked when the library refreshes or the app unmounts. The library is browser-local and does not upload or synchronize images.
