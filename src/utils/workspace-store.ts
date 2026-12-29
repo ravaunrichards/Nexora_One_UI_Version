@@ -16,7 +16,7 @@ export function normalizeEntryName(value: string): string {
   if (raw.includes('/') || raw.includes(String.fromCharCode(92)) || raw.split('').some((character) => character.charCodeAt(0) < 32)) {
     throw new Error('Names cannot contain path separators or control characters.');
   }
-  const name = raw.replace(/\\s+/g, ' ');
+  const name = raw.replace(/\s+/g, ' ');
   if (!name || name === '.' || name === '..') throw new Error('Enter a valid name.');
   if (name.length > 120) throw new Error('Names must be 120 characters or fewer.');
   return name;
