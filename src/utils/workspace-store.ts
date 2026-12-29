@@ -38,10 +38,11 @@ const DB_NAME = 'nexora-workspace';
 const STORE_NAME = 'entries';
 const DB_VERSION = 1;
 
-function openDatabase(): Promise<IDBDatabase> {
+function openDatabase(scope: string): Promise<IDBDatabase> {
   if (!('indexedDB' in globalThis)) return Promise.reject(new Error('This browser does not support persistent workspace storage.'));
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const safeScope = encodeURIComponent(scope || 'guest').slice(0, 120);
+    const request = indexedDB.open(`${DB_NAME}-${safeScope}`, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -61,8 +62,8 @@ function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   });
 }
 
-async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await openDatabase();
+async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>, scope = 'guest'): Promise<T> {
+  const db = await openDatabase(scope);
   try {
     const tx = db.transaction(STORE_NAME, mode);
     const completed = new Promise<void>((resolve, reject) => {
@@ -78,65 +79,65 @@ async function withStore<T>(mode: IDBTransactionMode, action: (store: IDBObjectS
   }
 }
 
-export async function listWorkspaceEntries(parentId: string | null): Promise<WorkspaceEntry[]> {
-  const entries = await withStore('readonly', (store) => store.getAll());
+export async function listWorkspaceEntries(parentId: string | null, scope = 'guest'): Promise<WorkspaceEntry[]> {
+  const entries = await withStore('readonly', (store) => store.getAll(), scope);
   return sortWorkspaceEntries((entries as WorkspaceEntry[]).filter((entry) => entry.parentId === parentId));
 }
 
-export async function createWorkspaceFolder(nameInput: string, parentId: string | null): Promise<WorkspaceEntry> {
+export async function createWorkspaceFolder(nameInput: string, parentId: string | null, scope = 'guest'): Promise<WorkspaceEntry> {
   const name = normalizeEntryName(nameInput);
-  const siblings = await listWorkspaceEntries(parentId);
+  const siblings = await listWorkspaceEntries(parentId, scope);
   if (siblings.some((entry) => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
     throw new Error('A folder or file with that name already exists here.');
   }
   const entry: WorkspaceEntry = { id: crypto.randomUUID(), name, type: 'folder', parentId, size: 0, mimeType: '', updatedAt: Date.now() };
-  await withStore('readwrite', (store) => store.add(entry));
+  await withStore('readwrite', (store) => store.add(entry), scope);
   return entry;
 }
 
-export async function saveWorkspaceFile(file: File, parentId: string | null): Promise<WorkspaceEntry> {
+export async function saveWorkspaceFile(file: File, parentId: string | null, scope = 'guest'): Promise<WorkspaceEntry> {
   assertWorkspaceFileSize(file.size);
   const name = normalizeEntryName(file.name);
-  const siblings = await listWorkspaceEntries(parentId);
+  const siblings = await listWorkspaceEntries(parentId, scope);
   if (siblings.some((entry) => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
     throw new Error('A folder or file with that name already exists here.');
   }
   const entry: WorkspaceEntry = { id: crypto.randomUUID(), name, type: 'file', parentId, size: file.size, mimeType: file.type, updatedAt: Date.now(), blob: file };
-  await withStore('readwrite', (store) => store.add(entry));
+  await withStore('readwrite', (store) => store.add(entry), scope);
   return entry;
 }
 
-export async function readWorkspaceFile(id: string): Promise<WorkspaceEntry | undefined> {
-  return withStore('readonly', (store) => store.get(id)) as Promise<WorkspaceEntry | undefined>;
+export async function readWorkspaceFile(id: string, scope = 'guest'): Promise<WorkspaceEntry | undefined> {
+  return withStore('readonly', (store) => store.get(id), scope) as Promise<WorkspaceEntry | undefined>;
 }
 
-export async function renameWorkspaceEntry(id: string, nameInput: string): Promise<void> {
+export async function renameWorkspaceEntry(id: string, nameInput: string, scope = 'guest'): Promise<void> {
   const name = normalizeEntryName(nameInput);
-  const current = await readWorkspaceFile(id);
+  const current = await readWorkspaceFile(id, scope);
   if (!current) throw new Error('This workspace item no longer exists.');
-  const siblings = await listWorkspaceEntries(current.parentId);
+  const siblings = await listWorkspaceEntries(current.parentId, scope);
   if (siblings.some((entry) => entry.id !== id && entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
     throw new Error('A folder or file with that name already exists here.');
   }
-  await withStore('readwrite', (store) => store.put({ ...current, name, updatedAt: Date.now() }));
+  await withStore('readwrite', (store) => store.put({ ...current, name, updatedAt: Date.now() }), scope);
 }
 
-export async function deleteWorkspaceEntry(id: string): Promise<void> {
-  const entry = await readWorkspaceFile(id);
+export async function deleteWorkspaceEntry(id: string, scope = 'guest'): Promise<void> {
+  const entry = await readWorkspaceFile(id, scope);
   if (!entry) return;
   if (entry.type === 'folder') {
-    const children = await listWorkspaceEntries(id);
-    for (const child of children) await deleteWorkspaceEntry(child.id);
+    const children = await listWorkspaceEntries(id, scope);
+    for (const child of children) await deleteWorkspaceEntry(child.id, scope);
   }
-  await withStore('readwrite', (store) => store.delete(id));
+  await withStore('readwrite', (store) => store.delete(id), scope);
 }
 
-export async function ensureDefaultWorkspaceFolders(): Promise<void> {
-  const existing = await listWorkspaceEntries(null);
+export async function ensureDefaultWorkspaceFolders(scope = 'guest'): Promise<void> {
+  const existing = await listWorkspaceEntries(null, scope);
   const names = ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos'];
   for (const name of names) {
     if (!existing.some((entry) => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
-      await createWorkspaceFolder(name, null);
+      await createWorkspaceFolder(name, null, scope);
     }
   }
 }
