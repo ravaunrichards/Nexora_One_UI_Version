@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { deleteWorkspaceEntry, ensureDefaultWorkspaceFolders, listWorkspaceEntries, readWorkspaceFile, saveWorkspaceFile, type WorkspaceEntry } from './utils/workspace-store';
 import { isSupportedImage } from './utils/photo-library';
 
@@ -7,13 +7,13 @@ type Photo = WorkspaceEntry & { url: string };
 export default function PhotosApp({ userId }: { userId?: string }) {
   const scope = userId || 'guest';
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const photoUrlsRef = useRef<string[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('Your Pictures folder is ready for images.');
   const selected = useMemo(() => photos.find((photo) => photo.id === selectedId) ?? null, [photos, selectedId]);
 
   const refresh = useCallback(async () => {
-    const oldPhotos = photos;
     try {
       await ensureDefaultWorkspaceFolders(scope);
       const roots = await listWorkspaceEntries(null, scope);
@@ -26,10 +26,11 @@ export default function PhotosApp({ userId }: { userId?: string }) {
         return { ...saved, url: URL.createObjectURL(saved.blob) } as Photo;
       }));
       const next = loaded.filter((photo): photo is Photo => photo !== null);
+      photoUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      photoUrlsRef.current = next.map((photo) => photo.url);
       setPhotos(next);
       setSelectedId((current) => current && next.some((photo) => photo.id === current) ? current : null);
       setMessage(next.length ? `${next.length} image${next.length === 1 ? '' : 's'} in Pictures.` : 'No photos yet. Import images to get started.');
-      oldPhotos.forEach((photo) => URL.revokeObjectURL(photo.url));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The Pictures library could not be loaded.');
     }
@@ -37,7 +38,7 @@ export default function PhotosApp({ userId }: { userId?: string }) {
 
   useEffect(() => {
     void refresh();
-    return () => { photos.forEach((photo) => URL.revokeObjectURL(photo.url)); };
+    return () => { photoUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)); photoUrlsRef.current = []; };
   // Refresh is scoped to the active identity. The cleanup releases the current image URLs.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope]);
