@@ -12,7 +12,7 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | Quick settings panel | Implemented, not yet tested | Browser-interface controls only; not device settings |
 | Notification panel | Implemented, not yet tested | Local empty state and session actions |
 | Edition profiles | Partially implemented | NEXORA 11/10/8/7/Classic; requested historical catalogue and distinct experiences remain |
-| Explorer | Partially implemented | Virtual folders only; no browser file picker, IndexedDB file store, cloud storage, or physical disk integration |
+| Explorer | Partially implemented; new work on feature branch | IndexedDB-backed workspace folders and files, upload/drop, download, rename, delete, root quick-access folders; copy/move/search/archive/share/recycle-bin/physical disk/cloud sync remain incomplete and behavior is not yet CI-verified |
 | Notepad | Implemented, not yet tested | Local-storage note persistence |
 | Calculator | Implemented, not yet tested | Constrained arithmetic parser |
 | Task Manager | Partially implemented | Shows NEXORA windows only, not host OS processes |
@@ -27,8 +27,8 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | TIKORA feature windows | Not implemented | Existing modules not yet bridged into NEXORA |
 | Supabase schema and RLS | Not implemented | No NEXORA persistence schema added |
 | Production hosting and deployment | Not implemented | No hosting target or production environment configured |
-| Automated build/typecheck/test | Not yet run | Repository source has not been cloned into an executable build environment |
-| Security review | Partial | Browser boundaries documented; dependency audit and production headers not verified |
+| Automated build/typecheck/test | CI failure identified; repair on feature branch, verification pending | The previous run stopped in setup-node because `cache: npm` required a lockfile that is not present; the cache option was removed. Unit tests, typecheck, and production build still need a successful CI run |
+| Security review | Partial | Browser boundaries documented; file names are normalized, file uploads are capped at 25 MB, and files remain in browser IndexedDB; dependency audit and production headers not verified |
 | Documentation | Partial | Architecture and capability boundary docs added |
 
 ## Closure decision
