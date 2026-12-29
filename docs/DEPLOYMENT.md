@@ -42,3 +42,14 @@ The Render frontend service is configured for `autoDeploy=yes` with `checksPass`
 ## Verification limitation
 
 Vercel reports the production deployment as READY and its build logs show a successful production bundle. An independent HTTP page fetch from the current execution environment was not possible (the web fetch returned inaccessible and container DNS could not resolve the deployment host). Therefore, do not treat the deployment as end-to-end browser verified.
+
+
+## Current production deployment
+
+- Production URL: https://nexora-os-mu.vercel.app
+- Vercel deployment: `dpl_Aoc7tkEpwtEY7uVz9uivkkmq6QoZ`
+- Source: `ravaunrichards/Nexora_One_UI_Version` main commit `8a044d7b087fd083a3b99f2edb96058db64602f1`
+- Vercel deployment state: READY; production alias lookup confirms the domain maps to this deployment.
+- Build output: Vite production bundle completed successfully. CI on the same commit passed 11/11 tests, TypeScript, production build, and dependency audit.
+- Deployment model: explicit Vercel Git-source deployment; automatic Git deployment is not linked in the Vercel project context.
+- TIKORA integration: TIKORA source has the NEXORA route and iframe bridge, but the TIKORA Render frontend's latest recorded live deployment is still commit `a3eb99acefc8f162651705a61cfbf071499a64db`. Do not report the integrated production journey as live until Render records a deployment containing the NEXORA route.
