@@ -28,3 +28,8 @@ The Vercel GitHub integration is not installed, so the current Vercel deployment
 ## Native companion boundary
 
 A normal browser page cannot safely or generally perform physical shutdown/restart, unrestricted disk access, kernel driver installation, OS firewall configuration, or kernel-level antivirus. Those functions require platform-specific privileged software and explicit user consent. The web application must not imitate successful completion of operations it cannot perform.
+
+
+## Clock and Calendar applications
+
+The Clock app displays the browser device's local time and date, provides a stopwatch, and runs a countdown timer while the NEXORA page remains open. The Calendar app supports month navigation, selecting dates, and creating/deleting personal events. Calendar events are stored in browser local storage under a user-specific key (or a guest key in standalone mode). Neither app currently synchronizes with external calendar providers or a server; the Clock timer is not a background service and may pause when the browser suspends the page.
