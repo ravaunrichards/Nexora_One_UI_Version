@@ -8,6 +8,8 @@ import MediaPlayerApp from './MediaPlayerApp';
 import CameraApp from './CameraApp';
 import SnippingToolApp from './SnippingToolApp';
 import VoiceRecorderApp from './VoiceRecorderApp';
+import StandaloneAuthScreen from './StandaloneAuthScreen';
+import { clearTikoraBridgeSession, loadNexoraSettings, restoreStandaloneSession, saveNexoraSettings, signOutStandalone, verifyTikoraBridgeSession, type NexoraAuthUser } from './services/supabase-auth';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
 import { filterApplications } from './utils/app-search';
@@ -131,6 +133,10 @@ function readEdition(userId?: string): EditionId {
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(readEdition);
   const [bridgeSession, setBridgeSession] = useState<BridgeSession | null>(null);
+  const [standaloneUser, setStandaloneUser] = useState<NexoraAuthUser | null>(null);
+  const [standaloneAuthReady, setStandaloneAuthReady] = useState(window.parent !== window);
+  const [settingsLoadedFor, setSettingsLoadedFor] = useState<string | null>(null);
+  const [settingsSyncStatus, setSettingsSyncStatus] = useState('Checking cloud preferences…');
   const [loadedWorkspaceOwner, setLoadedWorkspaceOwner] = useState('guest');
   const [appearance, setAppearance] = useState<AppearanceSettings>(() => readAppearance());
   const [loadedAppearanceOwner, setLoadedAppearanceOwner] = useState('guest');
@@ -154,6 +160,7 @@ export default function App() {
   const [quickSettings, setQuickSettings] = useState({ network: false, bluetooth: false, focus: false, nightLight: false, batterySaver: false });
   const [brightness, setBrightness] = useState(80);
   const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
+  const activeUserId = bridgeSession?.userId ?? standaloneUser?.id ?? null;
 
   async function toggleFullscreen() {
     const enabled = !document.fullscreenElement;
@@ -207,23 +214,32 @@ export default function App() {
   }, [windows, activeId, activeDesktopId]);
 
   useEffect(() => {
+    if (window.parent !== window) return;
+    let active = true;
+    void restoreStandaloneSession().then((user) => { if (active) { setStandaloneUser(user); setStandaloneAuthReady(true); } });
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === 'nexora.auth.session.v1') void restoreStandaloneSession().then((user) => { if (active) setStandaloneUser(user); });
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => { active = false; window.removeEventListener('storage', handleStorage); };
+  }, []);
+
+  useEffect(() => {
     if (window.parent === window) return;
     const handleBridgeMessage = (event: MessageEvent) => {
       if (event.origin !== tikoraOrigin || event.source !== window.parent) return;
-      const message = event.data as { type?: string; payload?: Partial<BridgeSession> };
+      const message = event.data as { type?: string; payload?: Partial<BridgeSession> & { accessToken?: string; expiresAt?: number } };
       if (message?.type === 'TIKORA_SIGNED_OUT') {
+        clearTikoraBridgeSession();
         setBridgeSession(null);
         return;
       }
       if (message?.type === 'TIKORA_SESSION' && message.payload) {
         const payload = message.payload;
-        if (typeof payload.userId !== 'string' || !payload.userId) return;
-        setBridgeSession({
-          userId: payload.userId,
-          displayName: typeof payload.displayName === 'string' ? payload.displayName : 'TIKORA user',
-          username: typeof payload.username === 'string' ? payload.username : '',
-          avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : '',
-        });
+        if (typeof payload.userId !== 'string' || !payload.userId || typeof payload.accessToken !== 'string' || !payload.accessToken) return;
+        void verifyTikoraBridgeSession(payload.accessToken, payload.userId).then(() => {
+          setBridgeSession({ userId: payload.userId!, displayName: typeof payload.displayName === 'string' ? payload.displayName : 'TIKORA user', username: typeof payload.username === 'string' ? payload.username : '', avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : '' });
+        }).catch(() => { clearTikoraBridgeSession(); setBridgeSession(null); });
       }
     };
     window.addEventListener('message', handleBridgeMessage);
@@ -232,28 +248,55 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    setNotes(readNotes(bridgeSession?.userId));
-    setLoadedWorkspaceOwner(bridgeSession?.userId ?? 'guest');
-    setAppearance(readAppearance(bridgeSession?.userId));
-    setLoadedAppearanceOwner(bridgeSession?.userId ?? 'guest');
-    setEdition(readEdition(bridgeSession?.userId));
-    setLoadedEditionOwner(bridgeSession?.userId ?? 'guest');
-  }, [bridgeSession?.userId]);
+    setNotes(readNotes(activeUserId ?? undefined));
+    setLoadedWorkspaceOwner(activeUserId ?? 'guest');
+    setAppearance(readAppearance(activeUserId ?? undefined));
+    setLoadedAppearanceOwner(activeUserId ?? 'guest');
+    setEdition(readEdition(activeUserId ?? undefined));
+    setLoadedEditionOwner(activeUserId ?? 'guest');
+  }, [activeUserId]);
 
   useEffect(() => {
-    if (loadedWorkspaceOwner !== (bridgeSession?.userId ?? 'guest')) return;
-    try { localStorage.setItem(bridgeSession?.userId ? `${notesKey}:${bridgeSession.userId}` : `${notesKey}:guest`, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
-  }, [notes, bridgeSession?.userId, loadedWorkspaceOwner]);
+    if (loadedWorkspaceOwner !== (activeUserId ?? 'guest')) return;
+    try { localStorage.setItem(activeUserId ? `${notesKey}:${activeUserId}` : `${notesKey}:guest`, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
+  }, [notes, activeUserId, loadedWorkspaceOwner]);
 
   useEffect(() => {
-    if (loadedEditionOwner !== (bridgeSession?.userId ?? 'guest')) return;
-    try { localStorage.setItem(editionStorageKey(bridgeSession?.userId), edition); } catch { /* Edition remains active for this session. */ }
-  }, [edition, bridgeSession?.userId, loadedEditionOwner]);
+    if (loadedEditionOwner !== (activeUserId ?? 'guest')) return;
+    try { localStorage.setItem(editionStorageKey(activeUserId ?? undefined), edition); } catch { /* Edition remains active for this session. */ }
+  }, [edition, activeUserId, loadedEditionOwner]);
 
   useEffect(() => {
-    if (loadedAppearanceOwner !== (bridgeSession?.userId ?? 'guest')) return;
-    try { localStorage.setItem(appearanceStorageKey(bridgeSession?.userId), JSON.stringify(appearance)); } catch { /* Appearance remains active for this session. */ }
-  }, [appearance, bridgeSession?.userId, loadedAppearanceOwner]);
+    if (loadedAppearanceOwner !== (activeUserId ?? 'guest')) return;
+    try { localStorage.setItem(appearanceStorageKey(activeUserId ?? undefined), JSON.stringify(appearance)); } catch { /* Appearance remains active for this session. */ }
+  }, [appearance, activeUserId, loadedAppearanceOwner]);
+
+  useEffect(() => {
+    if (!activeUserId) { setSettingsLoadedFor(null); setSettingsSyncStatus('Sign in to sync NEXORA preferences.'); return; }
+    let active = true;
+    setSettingsLoadedFor(null);
+    setSettingsSyncStatus('Loading cloud preferences…');
+    void loadNexoraSettings(activeUserId).then((record) => {
+      if (!active) return;
+      if (record) {
+        if (editions.some((item) => item.id === record.edition)) setEdition(record.edition);
+        setAppearance(normalizeAppearanceSettings(record.appearance));
+      }
+      setSettingsLoadedFor(activeUserId);
+      setSettingsSyncStatus('Cloud preferences synced');
+    }).catch(() => { if (active) setSettingsSyncStatus('Cloud preferences unavailable; existing browser preferences are retained.'); });
+    return () => { active = false; };
+  }, [activeUserId]);
+
+  useEffect(() => {
+    if (!activeUserId || settingsLoadedFor !== activeUserId) return;
+    const timer = window.setTimeout(() => {
+      void saveNexoraSettings(activeUserId, edition, appearance as unknown as Record<string, unknown>)
+        .then(() => setSettingsSyncStatus('Cloud preferences synced'))
+        .catch(() => setSettingsSyncStatus('Cloud save failed; browser preferences are retained.'));
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [activeUserId, settingsLoadedFor, edition, appearance]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
 
@@ -369,12 +412,16 @@ export default function App() {
     catch { setCalculatorValue('Invalid expression'); }
   }
 
+  if (window.parent === window && !standaloneAuthReady) return <main className="nexora-auth-screen"><p>Restoring your secure NEXORA session…</p></main>;
+  if (window.parent === window && !standaloneUser) return <StandaloneAuthScreen onAuthenticated={(user) => { setStandaloneUser(user); setStandaloneAuthReady(true); }} />;
+  if (window.parent !== window && !bridgeSession) return <main className="nexora-auth-screen"><section className="nexora-auth-card"><div className="nexora-auth-mark">N</div><h1>Connecting to TIKORA</h1><p className="nexora-auth-copy">Verifying your shared TIKORA account session securely…</p></section></main>;
+
   return (
     <main className={`nexora-shell ${edition}`}>
       <div className="desktop-topline">
         <div className="brand-lockup"><span className="brand-mark">N</span><span><b>NEXORA</b><small>OPERATING ENVIRONMENT</small></span></div>
         <div className="topline-actions">
-          {bridgeSession ? <span className="identity-chip" title={bridgeSession.username ? '@' + bridgeSession.username : bridgeSession.userId}>{bridgeSession.avatarUrl ? <img src={bridgeSession.avatarUrl} alt="" /> : <span className="identity-initial">{bridgeSession.displayName.slice(0, 1).toUpperCase()}</span>}<span>{bridgeSession.displayName}</span><button onClick={() => window.parent.postMessage({ type: 'NEXORA_SIGNOUT_REQUEST' }, tikoraOrigin)}>Sign out</button></span> : window.parent !== window ? <span className="identity-chip">Connecting to TIKORA…</span> : <span className="identity-chip">Standalone workspace</span>}
+          {bridgeSession ? <span className="identity-chip" title={bridgeSession.username ? '@' + bridgeSession.username : bridgeSession.userId}>{bridgeSession.avatarUrl ? <img src={bridgeSession.avatarUrl} alt="" /> : <span className="identity-initial">{bridgeSession.displayName.slice(0, 1).toUpperCase()}</span>}<span>{bridgeSession.displayName}</span><button onClick={() => window.parent.postMessage({ type: 'NEXORA_SIGNOUT_REQUEST' }, tikoraOrigin)}>Sign out</button></span> : standaloneUser ? <span className="identity-chip" title={standaloneUser.email || standaloneUser.id}><span className="identity-initial">{String(standaloneUser.user_metadata?.display_name ?? standaloneUser.email ?? 'N').slice(0,1).toUpperCase()}</span><span>{String(standaloneUser.user_metadata?.display_name ?? standaloneUser.email ?? 'NEXORA user')}</span><button onClick={() => { void signOutStandalone().finally(() => setStandaloneUser(null)); }}>Sign out</button></span> : <span className="identity-chip">Connecting to TIKORA…</span>}
           <div className="edition-pill">{activeEdition.name}</div><button className="desktop-fullscreen-toggle" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit full screen" : "Enter full screen"} title={isFullscreen ? "Exit full screen" : "Enter full screen"}>{isFullscreen ? "↙" : "⛶"}</button>
         </div>
       </div>
@@ -405,7 +452,7 @@ export default function App() {
               </div>
             </header>
             <div className="window-content">
-              {item.app === 'explorer' && <ExplorerApp userId={bridgeSession?.userId} />}
+              {item.app === 'explorer' && <ExplorerApp userId={activeUserId ?? undefined} />}
               {item.app === 'clock' && <ClockApp />}
               {item.app === 'calendar' && <CalendarApp userId={bridgeSession?.userId} />}
               {item.app === 'paint' && <PaintApp />}
@@ -414,7 +461,7 @@ export default function App() {
               {item.app === 'camera' && <CameraApp userId={bridgeSession?.userId} />}
               {item.app === 'snipping-tool' && <SnippingToolApp userId={bridgeSession?.userId} />}
               {item.app === 'voice-recorder' && <VoiceRecorderApp userId={bridgeSession?.userId} />}
-              {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose how NEXORA looks in this browser workspace.</p><section className="settings-section"><h3>Theme</h3><div className="setting-choice-row"><button className={appearance.theme === 'dark' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'dark'} onClick={() => updateAppearance('theme', 'dark')}>Dark</button><button className={appearance.theme === 'light' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'light'} onClick={() => updateAppearance('theme', 'light')}>Light</button></div></section><section className="settings-section"><h3>Wallpaper</h3><div className="wallpaper-choice-grid">{([{id:'aurora',label:'Aurora'},{id:'midnight',label:'Midnight'},{id:'ocean',label:'Ocean'},{id:'sunrise',label:'Sunrise'}] as const).map((option) => <button key={option.id} className={appearance.wallpaper === option.id ? 'wallpaper-choice selected' : 'wallpaper-choice'} aria-pressed={appearance.wallpaper === option.id} onClick={() => updateAppearance('wallpaper', option.id)}><span className={'wallpaper-swatch wallpaper-swatch-' + option.id} /><b>{option.label}</b></button>)}</div></section><section className="settings-section"><h3>Accent color</h3><div className="accent-choice-row">{([{id:'blue',label:'Blue'},{id:'violet',label:'Violet'},{id:'teal',label:'Teal'},{id:'orange',label:'Orange'}] as const).map((option) => <button key={option.id} className={'accent-choice accent-swatch-' + option.id + (appearance.accent === option.id ? ' selected' : '')} aria-label={option.label + ' accent'} aria-pressed={appearance.accent === option.id} onClick={() => updateAppearance('accent', option.id)} />)}</div></section><section className="settings-section"><h3>NEXORA edition</h3><p>Switch the original NEXORA edition profile. Your workspace files remain available.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div></section><p className="muted-note">Appearance preferences are saved in this browser for the active TIKORA user. They do not change your phone's system theme or wallpaper. Native device controls require a separately installed trusted companion.</p></div>}
+              {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose how NEXORA looks in this browser workspace.</p><section className="settings-section"><h3>Theme</h3><div className="setting-choice-row"><button className={appearance.theme === 'dark' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'dark'} onClick={() => updateAppearance('theme', 'dark')}>Dark</button><button className={appearance.theme === 'light' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'light'} onClick={() => updateAppearance('theme', 'light')}>Light</button></div></section><section className="settings-section"><h3>Wallpaper</h3><div className="wallpaper-choice-grid">{([{id:'aurora',label:'Aurora'},{id:'midnight',label:'Midnight'},{id:'ocean',label:'Ocean'},{id:'sunrise',label:'Sunrise'}] as const).map((option) => <button key={option.id} className={appearance.wallpaper === option.id ? 'wallpaper-choice selected' : 'wallpaper-choice'} aria-pressed={appearance.wallpaper === option.id} onClick={() => updateAppearance('wallpaper', option.id)}><span className={'wallpaper-swatch wallpaper-swatch-' + option.id} /><b>{option.label}</b></button>)}</div></section><section className="settings-section"><h3>Accent color</h3><div className="accent-choice-row">{([{id:'blue',label:'Blue'},{id:'violet',label:'Violet'},{id:'teal',label:'Teal'},{id:'orange',label:'Orange'}] as const).map((option) => <button key={option.id} className={'accent-choice accent-swatch-' + option.id + (appearance.accent === option.id ? ' selected' : '')} aria-label={option.label + ' accent'} aria-pressed={appearance.accent === option.id} onClick={() => updateAppearance('accent', option.id)} />)}</div></section><section className="settings-section"><h3>NEXORA edition</h3><p>Switch the original NEXORA edition profile. Your workspace files remain available.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div></section><p className="muted-note">{settingsSyncStatus}. Appearance and edition preferences sync to your TIKORA account when connected; workspace files remain in this browser. They do not change your phone's system theme or wallpaper. Native device controls require a separately installed trusted companion.</p></div>}
               {item.app === 'notepad' && <div className="notepad-view"><div className="notepad-toolbar"><span>Saved automatically in this browser</span><button onClick={() => setNotes('')}>Clear note</button></div><textarea aria-label="NEXORA Notepad" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Start writing..." /></div>}
               {item.app === 'calculator' && <div className="calculator-view"><input aria-label="Calculator display" value={calculatorValue} onChange={(event) => setCalculatorValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') evaluateCalculator(); }} /><div className="calculator-keys">{['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','C','+','%','='].map((key) => <button key={key} onClick={() => key === '=' ? evaluateCalculator() : key === 'C' ? setCalculatorValue('0') : setCalculatorValue((value) => value === '0' ? key : value + (key === '×' ? '*' : key === '÷' ? '/' : key === '−' ? '-' : key))}>{key}</button>)}</div></div>}
               {item.app === 'task-manager' && <div className="task-view"><h2>Running applications</h2>{windows.map((entry) => <div className="task-row" key={entry.id}><span>{entry.title} · {desktops.find((desktop) => desktop.id === entry.desktopId)?.name ?? "Desktop"}</span><span>{entry.minimized ? 'Minimized' : 'Running'}</span><button onClick={() => closeWindow(entry.id)}>End task</button></div>)}</div>}
