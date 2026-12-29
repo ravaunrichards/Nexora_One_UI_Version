@@ -23,4 +23,6 @@ test('cloud preferences are persisted through the owner-protected NEXORA setting
   assert.match(auth, /on_conflict: 'user_id'/);
   assert.match(app, /loadNexoraSettings\(activeUserId\)/);
   assert.match(app, /saveNexoraSettings\(activeUserId/);
+  assert.doesNotMatch(app, /userId=\{bridgeSession\?\.userId\}/);
+  assert.match(app, /userId=\{activeUserId \?\? undefined\}/);
 });
