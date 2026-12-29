@@ -33,3 +33,8 @@ A normal browser page cannot safely or generally perform physical shutdown/resta
 ## Clock and Calendar applications
 
 The Clock app displays the browser device's local time and date, provides a stopwatch, and runs a countdown timer while the NEXORA page remains open. The Calendar app supports month navigation, selecting dates, and creating/deleting personal events. Calendar events are stored in browser local storage under a user-specific key (or a guest key in standalone mode). Neither app currently synchronizes with external calendar providers or a server; the Clock timer is not a background service and may pause when the browser suspends the page.
+
+
+## Historical edition catalogue
+
+The selector includes 64 original NEXORA profiles across Windows 11, Windows 10, Windows 8/8.1, Windows 7, Vista, XP, Windows 2000, ME, 98, 95, NT and 3.x reference generations. NEXORA applies its own generation-level visual backgrounds and icon treatments while retaining one shared application/window manager. The profile names are reference categories, not Microsoft editions, licensed builds, binary compatibility layers, or replicas of proprietary Windows subsystems. User data and application state remain independent of the selected profile.
