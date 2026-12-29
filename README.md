@@ -4,7 +4,7 @@ NEXORA OS is an original, browser-based operating environment designed to run in
 
 ## Project status
 
-This repository was empty when implementation began. This initial commit establishes the standalone application foundation. It is **not** a claim that the full NEXORA OS specification is complete or production-ready.
+The repository now contains the standalone browser shell, local workspace applications, a shared TIKORA Supabase authentication bridge, and private cloud-synced user preferences. The full NEXORA OS specification remains incomplete; see the completion register for verified gaps.
 
 ## Principles
 
@@ -12,7 +12,9 @@ This repository was empty when implementation began. This initial commit establi
 - Windows generations are design and workflow references only; no proprietary Windows binaries or Microsoft branding are redistributed.
 - Shared OS shell with edition profiles rather than duplicated codebases.
 - Browser capability boundaries are explicit: physical shutdown, unrestricted disk access, kernel drivers, and native antivirus require trusted native integration and are not simulated.
-- Standalone operation is independent; TIKORA integration must reuse TIKORA identity and services when configured.
+- Standalone sign-in and TIKORA embedding reuse the existing TIKORA Supabase Auth project and publishable client key; no second identity store is created.
+- Embedded access tokens are validated by Supabase and kept in memory in NEXORA. The TIKORA refresh token is never passed to the iframe.
+- Private edition and appearance preferences use the shared TIKORA profile identity and owner-only RLS; workspace file blobs remain browser-local.
 - Existing TIKORA applications and services must not be rebuilt or modified unnecessarily.
 
 ## Development
@@ -43,10 +45,15 @@ npm test
 - IndexedDB-backed browser workspace with folders, file upload/drop, download, rename, and delete.
 - Browser-safe storage model with explicit capability and size-limit notices.
 - Responsive layout and keyboard-accessible controls.
+- Standalone email/password sign-in and account creation using the existing TIKORA Supabase Auth project.
+- TIKORA iframe SSO with exact origin/source validation, Supabase token verification, and no refresh-token transfer.
+- Per-user cloud persistence for NEXORA edition and appearance preferences through the RLS-protected `public.nexora_user_settings` table.
 
-## Planned integration
+## TIKORA integration
 
-The TIKORA integration must be completed against the existing TIKORA application architecture and verified using its current authentication, profile, permissions, and deployment systems. Do not embed a production URL until the standalone service has been deployed and verified.
+TIKORA embeds the deployed NEXORA origin using a trusted iframe bridge. The parent sends the current short-lived Supabase access token and profile fields to the exact NEXORA origin. NEXORA verifies the token against the shared Supabase Auth endpoint and confirms that the token subject matches the supplied user ID. The refresh token is not shared. Standalone NEXORA sign-in uses the same Supabase project, so existing TIKORA credentials work across both entry points.
+
+NEXORA edition and appearance preferences are stored in the shared Supabase database with owner-only RLS. Workspace files, notes and media remain browser-local; cloud file sync and the remaining full OS subsystems are not yet implemented.
 
 ## Documentation
 
