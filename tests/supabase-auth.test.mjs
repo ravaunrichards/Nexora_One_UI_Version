@@ -10,6 +10,9 @@ test('NEXORA standalone auth uses the shared Supabase Auth project and persists 
   assert.match(auth, /grant_type=refresh_token/);
   assert.match(auth, /nexora\.auth\.session\.v1/);
   assert.match(auth, /verifyTikoraBridgeSession/);
+  assert.match(auth, /window\.setTimeout\(\(\) =>/);
+  assert.match(auth, /nexora-auth-changed/);
+  assert.match(auth, /writeStoredSession\(\{ \.\.\.session, user \}\)/);
 });
 test('embedded NEXORA validates the TIKORA access token against Supabase before accepting the profile id', () => {
   assert.match(auth, /authRequest<NexoraAuthUser>\('\/user', accessToken\)/);
