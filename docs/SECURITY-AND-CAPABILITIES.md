@@ -3,7 +3,10 @@
 ## Implemented safeguards
 
 - The calculator uses a constrained arithmetic parser; it does not evaluate arbitrary JavaScript.
-- The current workspace stores only notes and edition preference in browser local storage.
+- Browser workspace data is isolated by the active user ID in IndexedDB/local storage; workspace blobs are not uploaded.
+- Standalone Supabase sessions are stored only on the NEXORA origin and refreshed through Supabase Auth; passwords are never stored by NEXORA.
+- Embedded TIKORA sessions are verified against Supabase `/auth/v1/user`; only the short-lived access token is sent to the exact trusted iframe origin, never the refresh token.
+- NEXORA cloud preferences are protected by owner-only RLS on `public.nexora_user_settings` and are linked to the existing TIKORA profile row.
 - Storage access is guarded because private browsing and browser policies can deny it.
 - No service-role keys, API credentials, or privileged tokens are included.
 - No physical device, driver, antivirus, or network configuration changes are attempted.
@@ -14,10 +17,10 @@ A browser-only application cannot promise unrestricted filesystem access, physic
 
 ## Future security requirements
 
-Before production integration, implement and verify:
-- TIKORA SSO using the existing approved authentication flow.
-- Server-side authorization for user data and administration.
-- Secure persistence and backup with documented retention and recovery.
+Remaining security requirements include:
+- Server-side authorization for privileged NEXORA administration and any future server-side operations.
+- Cloud workspace storage, backup and recovery with documented retention and restore testing.
+- Explicit session-revocation UX for independent standalone browser contexts.
 - CSP and security headers in the hosting layer.
 - Dependency and vulnerability scanning.
 - File type/size validation and safe file handling.
@@ -31,7 +34,7 @@ Do not present a UI toggle as proof that a physical system setting has changed.
 
 - User-selected files are stored in a browser IndexedDB database scoped to the active TIKORA user ID; standalone sessions use a separate guest database. This prevents one browser profile's signed-in users from sharing the same NEXORA file namespace.
 - The Explorer limits individual files to 25 MB and rejects path separators, control characters, empty names, and names longer than 120 characters.
-- Files are not uploaded to a server or synchronized between browsers. Clearing browser site data can remove this workspace; users should keep independent copies of important files.
+- Workspace files are not uploaded to a server or synchronized between browsers. Clearing browser site data can remove this workspace; users should keep independent copies of important files. NEXORA edition and appearance preferences are synced separately to the shared TIKORA Supabase database.
 - File upload requires an explicit user selection or drag-and-drop action. No background disk scanning or unrestricted directory access is attempted.
 
 ## Explorer operations
