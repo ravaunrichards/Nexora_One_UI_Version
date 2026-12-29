@@ -127,3 +127,15 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - CI run `52592310233`: 19/19 unit tests passed, TypeScript passed, Vite build passed, dependency audit found 0 vulnerabilities.
 - Vercel production deployment `dpl_CfV9qjoqVRz5NYQbCFiax5EPU7TL` reached `READY` and includes `https://nexora-os-mu.vercel.app`.
 - Paint supports pointer/touch drawing, brush color and size, clear, and PNG export with a white background.
+
+
+## Latest integrated TIKORA release
+
+- TIKORA main commit: `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`.
+- TIKORA CI run `52592138798`: passed, including the NEXORA bridge trust-boundary regression test, Supabase migration validation, application build, and diagnostics.
+- Android/website delivery run `52592138922`: passed.
+- Render frontend service `srv-dckcf13l550s73958itg` deployment `dep-dcq09onlot8c73ekccdg` reached `live` on the exact main commit.
+- The post-CI deployment workflow refused an older tested SHA because main had moved; the current SHA was revalidated and then deployed directly through the connected Render integration.
+- NEXORA production deployment `dpl_CfV9qjoqVRz5NYQbCFiax5EPU7TL` is `READY`, mapped to `https://nexora-os-mu.vercel.app`, with source commit `d198fc037f48a9881dc3149b8e82b52f6ed87564`.
+- The TIKORA close action returns to TIKORA Home without sign-out; sign-out remains a separate action.
+- Deployment and CI evidence is verified; an interactive production browser session across login, iframe session handshake, app interactions, and exit remains unverified in this environment.
