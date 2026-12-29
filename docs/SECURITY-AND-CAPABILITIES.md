@@ -40,3 +40,8 @@ Do not present a UI toggle as proof that a physical system setting has changed.
 - Delete moves an item to the per-user Recycle Bin; permanent deletion is explicit and confirmation-gated in the Explorer UI.
 - Restore returns an item to its original folder when that folder still exists and no same-name conflict exists.
 - The workspace is not a replacement for device filesystem access or cloud backup. Browser site-data removal can delete stored workspace content.
+
+
+## Photos safety
+
+The Photos app accepts a fixed allowlist of raster image MIME types and extensions. SVG is excluded to avoid rendering active vector documents as images. Imported images use the existing workspace file-size and filename validation; delete actions move files to the Recycle Bin rather than permanently erasing them. Photos previews use object URLs that are revoked when replaced or when the app unmounts.
