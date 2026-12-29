@@ -1,6 +1,6 @@
 export function evaluateExpression(source) {
-  const tokens = source.match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g) ?? [];
-  if (tokens.join('') !== source.replace(/\\s+/g, '')) throw new Error('Invalid expression');
+  const tokens = source.match(/\d+(?:\.\d+)?|[()+*/%\-]/g) ?? [];
+  if (tokens.join('') !== source.replace(/\s+/g, '')) throw new Error('Invalid expression');
   let position = 0;
   const expression = () => {
     let value = term();
