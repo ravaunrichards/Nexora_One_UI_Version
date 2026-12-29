@@ -14,6 +14,7 @@ type Breadcrumb = { id: string | null; name: string };
 
 export default function ExplorerApp() {
   const [entries, setEntries] = useState<WorkspaceEntry[]>([]);
+  const [rootFolders, setRootFolders] = useState<WorkspaceEntry[]>([]);
   const [path, setPath] = useState<Breadcrumb[]>([{ id: null, name: 'Home' }]);
   const [folderName, setFolderName] = useState('');
   const [message, setMessage] = useState('');
@@ -23,7 +24,9 @@ export default function ExplorerApp() {
   const refresh = useCallback(async () => {
     try {
       await ensureDefaultWorkspaceFolders();
-      setEntries(await listWorkspaceEntries(current.id));
+      const [items, rootItems] = await Promise.all([listWorkspaceEntries(current.id), listWorkspaceEntries(null)]);
+      setEntries(items);
+      setRootFolders(rootItems.filter((entry) => entry.type === 'folder'));
       setMessage('');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Workspace storage is unavailable.');
@@ -53,11 +56,11 @@ export default function ExplorerApp() {
         await saveWorkspaceFile(file, current.id);
         uploaded += 1;
       }
+      await refresh();
       setMessage(uploaded ? `${uploaded} file${uploaded === 1 ? '' : 's'} added to this workspace.` : '');
-      await refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not save the selected file.');
       await refresh();
+      setMessage(error instanceof Error ? error.message : 'Could not save the selected file.');
     } finally { setBusy(false); }
   }
 
@@ -107,7 +110,7 @@ export default function ExplorerApp() {
       <aside className="nexora-explorer-sidebar">
         <b>Quick access</b>
         {['Home', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos'].map((label) => {
-          const folder = entries.find((entry) => entry.type === 'folder' && entry.name.toLocaleLowerCase() === label.toLocaleLowerCase());
+          const folder = rootFolders.find((entry) => entry.name.toLocaleLowerCase() === label.toLocaleLowerCase());
           const selected = label === 'Home' ? current.id === null : current.id === folder?.id;
           return <button key={label} className={selected ? 'selected' : ''} onClick={() => setPath(label === 'Home' || !folder ? [{ id: null, name: 'Home' }] : [{ id: null, name: 'Home' }, { id: folder.id, name: folder.name }])}>{label}</button>;
         })}
