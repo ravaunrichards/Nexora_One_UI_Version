@@ -5,7 +5,8 @@ Last verified: 2026-12-29
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
 - Deployed application source commit: `cfc9b30eac20ff9404cc63a8c02d15825718043f`.
-- CI run: `52605558561` — 31/31 tests passed, TypeScript passed, Vite production build passed, dependency audit reported 0 vulnerabilities.
+- Full CI run: `52605558561` — 31/31 tests passed, TypeScript passed, Vite production build passed, dependency audit reported 0 vulnerabilities.
+- Latest documentation/regression run: `52606756230` — 31/31 tests passed, TypeScript and Vite production build passed on the latest docs commit `6e4839d292c9b2f3e1f38875e7a09e2e65954e89`.
 - Vercel deployment: `dpl_4faRza7Z5WsUC3NAftn4FQB4wsgv`, state `READY`, alias error `null`.
 - Production URL: https://nexora-os-mu.vercel.app
 - Additional aliases: https://nexora-os-ravaunrichards.vercel.app and https://nexora-os-git-main-ravaunrichards.vercel.app
@@ -70,7 +71,7 @@ The source, CI, database migration, Vercel deployment and Render deployment are 
 
 Owner verification still required:
 
-- Sign in to standalone NEXORA using an existing TIKORA email/password account; test sign-out and session refresh.
+- Sign in to standalone NEXORA using an existing TIKORA email/password account; test sign-out and session refresh. Standalone direct login currently supports email/password; OAuth-only accounts should open NEXORA through the integrated TIKORA session until standalone OAuth redirects are implemented.
 - Open NEXORA from the TIKORA menu and confirm the two-way verified SSO status, app access, return-to-TIKORA behavior and separate sign-out behavior.
 - Test camera, microphone, screen capture and media playback on supported browsers and real devices.
 
