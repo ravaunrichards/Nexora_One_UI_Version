@@ -93,3 +93,13 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - GitHub Actions run `52591201287`: 19/19 tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
 - Vercel production deployment initiated: `dpl_68JKzsJpDsc3EXdWm69oiPQxRg4f`. Confirm READY state and alias assignment before treating this release as live.
 - New apps: local Clock (clock, stopwatch, countdown timer) and Calendar (month navigation, local event creation/deletion, per-user local storage).
+
+
+## TIKORA integrated production activation
+
+- TIKORA source main: `69eaa2bf39f1ac47fad089842c79e2a88cdc843e`.
+- GitHub main CI run `52587501321`, Android/website delivery `52587501385`, and post-CI workflow `52588016299` succeeded.
+- Render service `srv-dckcf13l550s73958itg` deployment `dep-dcq0624ipgvc73cgvjb0` reached `live` on 2026-12-29 at 18:59:49Z with the expected commit.
+- The initial Render Git source event did not arrive automatically; the deployment was then explicitly triggered through the connected Render integration.
+- NEXORA standalone production deployment `dpl_68JKzsJpDsc3EXdWm69oiPQxRg4f` is `READY` and includes alias `nexora-os-mu.vercel.app`.
+- This verifies deployment state and source linkage, but not a full interactive browser test of login, iframe handshake, app operation and return-to-TIKORA flow.
