@@ -3,6 +3,7 @@ import ExplorerApp from './ExplorerApp';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
 import { filterApplications } from './utils/app-search';
+import { appearanceStorageKey, DEFAULT_APPEARANCE, normalizeAppearanceSettings, type AppearanceSettings } from './utils/appearance-settings';
 
 type EditionId = 'nexora-11' | 'nexora-10' | 'nexora-8' | 'nexora-7' | 'nexora-classic';
 type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager';
@@ -36,6 +37,13 @@ function readNotes(userId?: string): string {
   try { return localStorage.getItem(userId ? `${notesKey}:${userId}` : `${notesKey}:guest`) ?? ''; } catch { return ''; }
 }
 
+function readAppearance(userId?: string): AppearanceSettings {
+  try {
+    const saved = localStorage.getItem(appearanceStorageKey(userId));
+    return normalizeAppearanceSettings(saved ? JSON.parse(saved) : null);
+  } catch { return { ...DEFAULT_APPEARANCE }; }
+}
+
 function readEdition(): EditionId {
   try {
     const value = localStorage.getItem(editionKey);
@@ -47,6 +55,8 @@ export default function App() {
   const [edition, setEdition] = useState<EditionId>(readEdition);
   const [bridgeSession, setBridgeSession] = useState<BridgeSession | null>(null);
   const [loadedWorkspaceOwner, setLoadedWorkspaceOwner] = useState('guest');
+  const [appearance, setAppearance] = useState<AppearanceSettings>(() => readAppearance());
+  const [loadedAppearanceOwner, setLoadedAppearanceOwner] = useState('guest');
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [nextId, setNextId] = useState(1);
@@ -117,6 +127,8 @@ export default function App() {
   useEffect(() => {
     setNotes(readNotes(bridgeSession?.userId));
     setLoadedWorkspaceOwner(bridgeSession?.userId ?? 'guest');
+    setAppearance(readAppearance(bridgeSession?.userId));
+    setLoadedAppearanceOwner(bridgeSession?.userId ?? 'guest');
   }, [bridgeSession?.userId]);
 
   useEffect(() => {
@@ -127,6 +139,11 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
   }, [edition]);
+
+  useEffect(() => {
+    if (loadedAppearanceOwner !== (bridgeSession?.userId ?? 'guest')) return;
+    try { localStorage.setItem(appearanceStorageKey(bridgeSession?.userId), JSON.stringify(appearance)); } catch { /* Appearance remains active for this session. */ }
+  }, [appearance, bridgeSession?.userId, loadedAppearanceOwner]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
 
@@ -220,6 +237,10 @@ export default function App() {
     }
   }
 
+  function updateAppearance<K extends keyof AppearanceSettings>(key: K, value: AppearanceSettings[K]) {
+    setAppearance((current) => ({ ...current, [key]: value }));
+  }
+
   function toggleQuickSetting(key: keyof typeof quickSettings) {
     const nextValue = !quickSettings[key];
     setQuickSettings((current) => ({ ...current, [key]: !current[key] }));
@@ -275,7 +296,7 @@ export default function App() {
             </header>
             <div className="window-content">
               {item.app === 'explorer' && <ExplorerApp userId={bridgeSession?.userId} />}
-              {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose a NEXORA edition. Your notes remain in this browser profile.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div><h3>System capabilities</h3><p className="muted-note">Browser mode supports this workspace and web applications. Native device controls require a separately installed trusted companion.</p></div>}
+              {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose how NEXORA looks in this browser workspace.</p><section className="settings-section"><h3>Theme</h3><div className="setting-choice-row"><button className={appearance.theme === 'dark' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'dark'} onClick={() => updateAppearance('theme', 'dark')}>Dark</button><button className={appearance.theme === 'light' ? 'setting-choice selected' : 'setting-choice'} aria-pressed={appearance.theme === 'light'} onClick={() => updateAppearance('theme', 'light')}>Light</button></div></section><section className="settings-section"><h3>Wallpaper</h3><div className="wallpaper-choice-grid">{([{id:'aurora',label:'Aurora'},{id:'midnight',label:'Midnight'},{id:'ocean',label:'Ocean'},{id:'sunrise',label:'Sunrise'}] as const).map((option) => <button key={option.id} className={appearance.wallpaper === option.id ? 'wallpaper-choice selected' : 'wallpaper-choice'} aria-pressed={appearance.wallpaper === option.id} onClick={() => updateAppearance('wallpaper', option.id)}><span className={'wallpaper-swatch wallpaper-swatch-' + option.id} /><b>{option.label}</b></button>)}</div></section><section className="settings-section"><h3>Accent color</h3><div className="accent-choice-row">{([{id:'blue',label:'Blue'},{id:'violet',label:'Violet'},{id:'teal',label:'Teal'},{id:'orange',label:'Orange'}] as const).map((option) => <button key={option.id} className={'accent-choice accent-swatch-' + option.id + (appearance.accent === option.id ? ' selected' : '')} aria-label={option.label + ' accent'} aria-pressed={appearance.accent === option.id} onClick={() => updateAppearance('accent', option.id)} />)}</div></section><section className="settings-section"><h3>NEXORA edition</h3><p>Switch the original NEXORA edition profile. Your workspace files remain available.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div></section><p className="muted-note">Appearance preferences are saved in this browser for the active TIKORA user. They do not change your phone's system theme or wallpaper. Native device controls require a separately installed trusted companion.</p></div>}
               {item.app === 'notepad' && <div className="notepad-view"><div className="notepad-toolbar"><span>Saved automatically in this browser</span><button onClick={() => setNotes('')}>Clear note</button></div><textarea aria-label="NEXORA Notepad" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Start writing..." /></div>}
               {item.app === 'calculator' && <div className="calculator-view"><input aria-label="Calculator display" value={calculatorValue} onChange={(event) => setCalculatorValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') evaluateCalculator(); }} /><div className="calculator-keys">{['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','C','+','%','='].map((key) => <button key={key} onClick={() => key === '=' ? evaluateCalculator() : key === 'C' ? setCalculatorValue('0') : setCalculatorValue((value) => value === '0' ? key : value + (key === '×' ? '*' : key === '÷' ? '/' : key === '−' ? '-' : key))}>{key}</button>)}</div></div>}
               {item.app === 'task-manager' && <div className="task-view"><h2>Running applications</h2>{windows.map((entry) => <div className="task-row" key={entry.id}><span>{entry.title} · {desktops.find((desktop) => desktop.id === entry.desktopId)?.name ?? "Desktop"}</span><span>{entry.minimized ? 'Minimized' : 'Running'}</span><button onClick={() => closeWindow(entry.id)}>End task</button></div>)}</div>}
