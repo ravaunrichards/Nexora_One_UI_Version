@@ -75,3 +75,13 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - CI: GitHub Actions run `52586892096` passed 19/19 unit tests, TypeScript, Vite build, and dependency audit.
 - Automatic Git deployments are not linked in Vercel; this release was created explicitly from the exact GitHub commit.
 - TIKORA: bridge source is merged, but its latest frontend Render deployment is still `a3eb99acefc8f162651705a61cfbf071499a64db`. The integrated production route remains unverified until Render deploys the new TIKORA main commit.
+
+
+## TIKORA integration deployment blocker
+
+- TIKORA main commit: `69eaa2bf39f1ac47fad089842c79e2a88cdc843e`.
+- GitHub CI run `52587501321`, Android/website delivery run `52587501385`, and post-CI workflow run `52588016299` all succeeded.
+- Render frontend service: `srv-dckcf13l550s73958itg`; repository `ravaunrichards/Tikora`, branch `main`, `autoDeploy=yes`, trigger `checksPass`.
+- Latest Render live deployment still serves commit `a3eb99acefc8f162651705a61cfbf071499a64db` from 17:51Z.
+- Render service event history contains no source-change, build-start, or deploy-start event after 17:52Z, even after the successful commit checks. The GitHub deployment workflow only validates the target and relies on Render's configured auto-deploy; it does not manually trigger Render.
+- Required owner action: reconnect/reauthorize the Render GitHub integration/webhook for `ravaunrichards/Tikora` main so Render receives the push event. No manual deployment was triggered because the service's auto-deploy is enabled.
