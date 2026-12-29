@@ -119,3 +119,11 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - TIKORA accepts the message only from the trusted iframe window and calls its existing close/navigation handler.
 - This action returns to TIKORA Home without invoking sign-out. The separate `NEXORA_SIGNOUT_REQUEST` retains the explicit sign-out behavior.
 - TIKORA regression coverage added in commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`; verify main CI and the next Render deployment before production acceptance.
+
+
+## Paint application production release
+
+- Source commit: `d198fc037f48a9881dc3149b8e82b52f6ed87564`.
+- CI run `52592310233`: 19/19 unit tests passed, TypeScript passed, Vite build passed, dependency audit found 0 vulnerabilities.
+- Vercel production deployment `dpl_CfV9qjoqVRz5NYQbCFiax5EPU7TL` reached `READY` and includes `https://nexora-os-mu.vercel.app`.
+- Paint supports pointer/touch drawing, brush color and size, clear, and PNG export with a white background.
