@@ -194,3 +194,6 @@
 .paint-toolbar button{border:0;border-radius:7px;padding:8px 11px;background:var(--nexora-accent);color:white;font-size:10px}
 .nexora-paint-app canvas{display:block;width:100%;height:auto;max-height:calc(100% - 105px);aspect-ratio:16/9;border:1px solid #d6e0ec;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
 .nexora-paint-app p,.nexora-paint-app small{margin:0;color:#8192a8;font-size:10px;line-height:1.5}
+
+.power-exit-note{margin:2px 0;color:#9fb2cd;font-size:10px;line-height:1.5}
+.nexora-shell.theme-light .power-exit-note{color:#61748e}
