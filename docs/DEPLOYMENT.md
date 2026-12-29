@@ -6,13 +6,13 @@
 - Project: `nexora-os`
 - Project ID: `prj_SgfDOSQh8jI9jDFGMAVTqg78e0G9`
 - Production alias: https://nexora-os-mu.vercel.app
-- Deployment ID: `dpl_Gs12xh7Cu936MUoJfzfPT6meFKeA`
+- Deployment ID: `dpl_5hhhNpntEpyZ7n8KLS525sp6d6BX`
 - Source repository: `ravaunrichards/Nexora_One_UI_Version`
 - Source branch: `main`
-- Source commit: `38099fdd3944f859cc7d02737f508c25cbd9b7a1`
+- Source commit: `37815ab9d702b310d9cb54423322633cf4a26529`
 - Build: Vite production build succeeded; deployment state returned `READY`.
 
-This was deployed as an inline source snapshot because the Vercel GitHub integration is not installed for the team. The Vercel project therefore does not currently auto-deploy when GitHub receives new commits. The project is configured for Node.js 24.x. Vercel SSO protection is scoped to preview deployments so the production alias is not restricted to Vercel team members.
+This was deployed as an inline source snapshot after the TIKORA profile/sign-out bridge was added, because the Vercel GitHub integration is not installed for the team. The Vercel project therefore does not currently auto-deploy when GitHub receives new commits. The project is configured for Node.js 24.x. Vercel SSO protection is scoped to preview deployments so the production alias is not restricted to Vercel team members.
 
 ## CI
 
