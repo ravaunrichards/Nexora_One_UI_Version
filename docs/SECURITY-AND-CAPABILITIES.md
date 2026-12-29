@@ -45,3 +45,8 @@ Do not present a UI toggle as proof that a physical system setting has changed.
 ## Photos safety
 
 The Photos app accepts a fixed allowlist of raster image MIME types and extensions. SVG is excluded to avoid rendering active vector documents as images. Imported images use the existing workspace file-size and filename validation; delete actions move files to the Recycle Bin rather than permanently erasing them. Photos previews use object URLs that are revoked when replaced or when the app unmounts.
+
+
+## Media Player safety and scope
+
+Media Player accepts only an allowlist of audio/video MIME types or recognized filename extensions when MIME metadata is absent. An explicit unrecognized MIME type is rejected rather than trusting the extension. Files are saved through the shared workspace validator (25 MB maximum, safe names, no same-folder duplicate names). Removal moves the file to Recycle Bin. Browser-native playback is sandboxed by the browser; this app does not execute imported files. No media is uploaded to a server.
