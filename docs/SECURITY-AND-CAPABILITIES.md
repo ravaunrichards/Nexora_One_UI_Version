@@ -26,3 +26,10 @@ Before production integration, implement and verify:
 - A native companion threat model and signed update mechanism if privileged OS capabilities are ever added.
 
 Do not present a UI toggle as proof that a physical system setting has changed.
+
+## Workspace file storage
+
+- User-selected files are stored in a browser IndexedDB database scoped to the active TIKORA user ID; standalone sessions use a separate guest database. This prevents one browser profile's signed-in users from sharing the same NEXORA file namespace.
+- The Explorer limits individual files to 25 MB and rejects path separators, control characters, empty names, and names longer than 120 characters.
+- Files are not uploaded to a server or synchronized between browsers. Clearing browser site data can remove this workspace; users should keep independent copies of important files.
+- File upload requires an explicit user selection or drag-and-drop action. No background disk scanning or unrestricted directory access is attempted.

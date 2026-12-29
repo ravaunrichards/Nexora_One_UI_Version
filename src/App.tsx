@@ -1,4 +1,5 @@
 import { evaluateExpression } from './utils/arithmetic.js';
+import ExplorerApp from './ExplorerApp';
 import { useEffect, useMemo, useState } from 'react';
 
 type EditionId = 'nexora-11' | 'nexora-10' | 'nexora-8' | 'nexora-7' | 'nexora-classic';
@@ -24,20 +25,11 @@ const applications: { id: AppId; name: string; icon: string; description: string
 
 const notesKey = 'nexora.workspace.notes.v1';
 const editionKey = 'nexora.workspace.edition.v1';
-const foldersKey = 'nexora.workspace.folders.v1';
 const tikoraOrigin = 'https://tikora-frontend-v2-tgs5.onrender.com';
 type BridgeSession = { userId: string; displayName: string; username: string; avatarUrl: string };
 
 function readNotes(userId?: string): string {
   try { return localStorage.getItem(userId ? `${notesKey}:${userId}` : `${notesKey}:guest`) ?? ''; } catch { return ''; }
-}
-
-function readFolders(userId?: string): string[] {
-  try {
-    const value = JSON.parse(localStorage.getItem(userId ? `${foldersKey}:${userId}` : `${foldersKey}:guest`) ?? 'null') as unknown;
-    if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
-  } catch { /* Use the default workspace when stored data is unavailable. */ }
-  return ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos'];
 }
 
 function readEdition(): EditionId {
@@ -60,8 +52,6 @@ export default function App() {
   const [clock, setClock] = useState(() => new Date());
   const [notes, setNotes] = useState(() => readNotes());
   const [calculatorValue, setCalculatorValue] = useState('0');
-  const [workspaceFolders, setWorkspaceFolders] = useState<string[]>(() => readFolders());
-  const [newFolder, setNewFolder] = useState('');
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
@@ -95,7 +85,6 @@ export default function App() {
 
   useEffect(() => {
     setNotes(readNotes(bridgeSession?.userId));
-    setWorkspaceFolders(readFolders(bridgeSession?.userId));
     setLoadedWorkspaceOwner(bridgeSession?.userId ?? 'guest');
   }, [bridgeSession?.userId]);
 
@@ -107,11 +96,6 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
   }, [edition]);
-
-  useEffect(() => {
-    if (loadedWorkspaceOwner !== (bridgeSession?.userId ?? 'guest')) return;
-    try { localStorage.setItem(bridgeSession?.userId ? `${foldersKey}:${bridgeSession.userId}` : `${foldersKey}:guest`, JSON.stringify(workspaceFolders)); } catch { /* Workspace folders remain available for this session. */ }
-  }, [workspaceFolders, bridgeSession?.userId, loadedWorkspaceOwner]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
 
@@ -182,17 +166,7 @@ export default function App() {
               </div>
             </header>
             <div className="window-content">
-              {item.app === 'explorer' && <div className="explorer-view">
-                <aside><b>Quick access</b><span>⌂　Home</span>{workspaceFolders.map((folder) => <span key={folder}>▰　{folder}</span>)}<span>▤　This NEXORA workspace</span></aside>
-                <div className="explorer-main"><div className="explorer-heading"><div><h2>Home</h2><p>Your browser-based NEXORA workspace</p></div></div>
-                  <div className="folder-grid">{workspaceFolders.map((folder) => <div className="folder-tile" key={folder}><span>📁</span>{folder}</div>)}</div>
-                  <form className="new-folder" onSubmit={(event) => { event.preventDefault(); const name = newFolder.trim(); if (name && !workspaceFolders.includes(name)) setWorkspaceFolders((items) => [...items, name]); setNewFolder(''); }}>
-                    <input aria-label="New workspace folder name" value={newFolder} onChange={(event) => setNewFolder(event.target.value)} placeholder="New folder name" />
-                    <button type="submit">Create folder</button>
-                  </form>
-                  <p className="muted-note">These are workspace folders, not unrestricted access to your device's physical disk.</p>
-                </div>
-              </div>}
+              {item.app === 'explorer' && <ExplorerApp userId={bridgeSession?.userId} />}
               {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose a NEXORA edition. Your notes remain in this browser profile.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div><h3>System capabilities</h3><p className="muted-note">Browser mode supports this workspace and web applications. Native device controls require a separately installed trusted companion.</p></div>}
               {item.app === 'notepad' && <div className="notepad-view"><div className="notepad-toolbar"><span>Saved automatically in this browser</span><button onClick={() => setNotes('')}>Clear note</button></div><textarea aria-label="NEXORA Notepad" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Start writing..." /></div>}
               {item.app === 'calculator' && <div className="calculator-view"><input aria-label="Calculator display" value={calculatorValue} onChange={(event) => setCalculatorValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') evaluateCalculator(); }} /><div className="calculator-keys">{['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','C','+','%','='].map((key) => <button key={key} onClick={() => key === '=' ? evaluateCalculator() : key === 'C' ? setCalculatorValue('0') : setCalculatorValue((value) => value === '0' ? key : value + (key === '×' ? '*' : key === '÷' ? '/' : key === '−' ? '-' : key))}>{key}</button>)}</div></div>}
