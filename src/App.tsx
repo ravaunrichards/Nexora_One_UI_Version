@@ -29,7 +29,6 @@ const applications: { id: AppId; name: string; icon: string; description: string
 ];
 
 const notesKey = 'nexora.workspace.notes.v1';
-const editionKey = 'nexora.workspace.edition.v1';
 const tikoraOrigin = 'https://tikora-frontend-v2-tgs5.onrender.com';
 type BridgeSession = { userId: string; displayName: string; username: string; avatarUrl: string };
 
@@ -44,9 +43,11 @@ function readAppearance(userId?: string): AppearanceSettings {
   } catch { return { ...DEFAULT_APPEARANCE }; }
 }
 
-function readEdition(): EditionId {
+function editionStorageKey(userId?: string): string { return 'nexora.workspace.edition.v1:' + (userId || 'guest'); }
+
+function readEdition(userId?: string): EditionId {
   try {
-    const value = localStorage.getItem(editionKey);
+    const value = localStorage.getItem(editionStorageKey(userId));
     return editions.some((edition) => edition.id === value) ? value as EditionId : 'nexora-11';
   } catch { return 'nexora-11'; }
 }
@@ -57,6 +58,7 @@ export default function App() {
   const [loadedWorkspaceOwner, setLoadedWorkspaceOwner] = useState('guest');
   const [appearance, setAppearance] = useState<AppearanceSettings>(() => readAppearance());
   const [loadedAppearanceOwner, setLoadedAppearanceOwner] = useState('guest');
+  const [loadedEditionOwner, setLoadedEditionOwner] = useState('guest');
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [nextId, setNextId] = useState(1);
@@ -129,6 +131,8 @@ export default function App() {
     setLoadedWorkspaceOwner(bridgeSession?.userId ?? 'guest');
     setAppearance(readAppearance(bridgeSession?.userId));
     setLoadedAppearanceOwner(bridgeSession?.userId ?? 'guest');
+    setEdition(readEdition(bridgeSession?.userId));
+    setLoadedEditionOwner(bridgeSession?.userId ?? 'guest');
   }, [bridgeSession?.userId]);
 
   useEffect(() => {
@@ -137,8 +141,9 @@ export default function App() {
   }, [notes, bridgeSession?.userId, loadedWorkspaceOwner]);
 
   useEffect(() => {
-    try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
-  }, [edition]);
+    if (loadedEditionOwner !== (bridgeSession?.userId ?? 'guest')) return;
+    try { localStorage.setItem(editionStorageKey(bridgeSession?.userId), edition); } catch { /* Edition remains active for this session. */ }
+  }, [edition, bridgeSession?.userId, loadedEditionOwner]);
 
   useEffect(() => {
     if (loadedAppearanceOwner !== (bridgeSession?.userId ?? 'guest')) return;
