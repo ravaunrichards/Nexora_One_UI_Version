@@ -19,7 +19,7 @@ TIKORA now has a NEXORA feature route and navigation entry. It loads the standal
 - TIKORA: `https://tikora-frontend-v2-tgs5.onrender.com`
 - NEXORA: `https://nexora-os-mu.vercel.app`
 
-TIKORA sends only the authenticated user ID and profile display fields to NEXORA. It does not send access or refresh tokens. NEXORA keeps the bridged identity in memory and scopes local workspace notes/folders by TIKORA user ID. A NEXORA sign-out request is routed back to TIKORA's existing local sign-out flow. When TIKORA session state is cleared, its NEXORA feature is removed with the authenticated route.
+TIKORA sends only the authenticated user ID and profile display fields to NEXORA. It does not send access or refresh tokens. NEXORA keeps the bridged identity in memory and scopes local workspace notes/folders by TIKORA user ID. A NEXORA sign-out request is routed back to TIKORA's existing local sign-out flow. A separate NEXORA close request returns the user to TIKORA Home without signing out. When TIKORA session state is cleared, its NEXORA feature is removed with the authenticated route.
 
 This is a profile/session-presence bridge, not yet full backend authorization. NEXORA does not currently call TIKORA APIs or Supabase with the user's bearer token, and standalone direct sign-in is not configured. Cloud file sync, server-side user storage, role-based permissions, admin controls, and session revocation across independent browser contexts remain unimplemented. Do not describe those as complete.
 
