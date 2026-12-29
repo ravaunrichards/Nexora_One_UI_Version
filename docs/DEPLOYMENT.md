@@ -146,4 +146,4 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - Source commit: `eb0286c0b7eed3827a78be7a83a6eca9fecd8af7`.
 - NEXORA CI run `52593226130`: 22/22 unit tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
 - Countdown duration parsing and time formatting are covered by dedicated unit tests. Countdown completion no longer performs nested state updates.
-- Production deployment initiated: `dpl_BrGBonuooLVvusJDGw7SSYEVBXFK`; confirm READY and alias before recording as live.
+- Production deployment `dpl_BrGBonuooLVvusJDGw7SSYEVBXFK` reached `READY` and is mapped to `https://nexora-os-mu.vercel.app`. Runtime error log query for the new deployment returned no error/fatal entries in the checked five-minute window.
