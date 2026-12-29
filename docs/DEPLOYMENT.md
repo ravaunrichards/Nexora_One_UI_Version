@@ -63,7 +63,7 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - Vercel deployment state: READY; alias lookup confirms the production domain maps to this deployment.
 - Build output: Vite production bundle completed successfully. CI on the same commit passed 17/17 unit tests, TypeScript, production build, and dependency audit.
 - Deployment model: explicit Vercel Git-source deployment; automatic Git deployment is not linked in the Vercel project context.
-- TIKORA integration: TIKORA PR #715 merged as `790a1c4582d62f0eaa39c0ea1816ae33851815c9`; main CI and Android checks are still running. The TIKORA Render frontend's latest recorded live deployment remains commit `a3eb99acefc8f162651705a61cfbf071499a64db`. Do not report the integrated production journey as live until Render records a deployment containing the NEXORA route.
+- TIKORA integration: TIKORA PR #715 merged as `790a1c4582d62f0eaa39c0ea1816ae33851815c9` and PR #717 merged as `69eaa2bf39f1ac47fad089842c79e2a88cdc843e`; main CI and Android checks for the latest commit are running. The TIKORA Render frontend's latest recorded live deployment remains commit `a3eb99acefc8f162651705a61cfbf071499a64db`. Do not report the integrated production journey as live until Render records a deployment containing the NEXORA route.
 
 
 ## Latest production release
