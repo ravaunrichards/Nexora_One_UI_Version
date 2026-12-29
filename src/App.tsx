@@ -25,14 +25,16 @@ const applications: { id: AppId; name: string; icon: string; description: string
 const notesKey = 'nexora.workspace.notes.v1';
 const editionKey = 'nexora.workspace.edition.v1';
 const foldersKey = 'nexora.workspace.folders.v1';
+const tikoraOrigin = 'https://tikora-frontend-v2-tgs5.onrender.com';
+type BridgeSession = { userId: string; displayName: string; username: string; avatarUrl: string };
 
-function readNotes(): string {
-  try { return localStorage.getItem(notesKey) ?? ''; } catch { return ''; }
+function readNotes(userId?: string): string {
+  try { return localStorage.getItem(userId ? `${notesKey}:${userId}` : `${notesKey}:guest`) ?? ''; } catch { return ''; }
 }
 
-function readFolders(): string[] {
+function readFolders(userId?: string): string[] {
   try {
-    const value = JSON.parse(localStorage.getItem(foldersKey) ?? 'null') as unknown;
+    const value = JSON.parse(localStorage.getItem(userId ? `${foldersKey}:${userId}` : `${foldersKey}:guest`) ?? 'null') as unknown;
     if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
   } catch { /* Use the default workspace when stored data is unavailable. */ }
   return ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos'];
@@ -47,6 +49,7 @@ function readEdition(): EditionId {
 
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(readEdition);
+  const [bridgeSession, setBridgeSession] = useState<BridgeSession | null>(null);
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [nextId, setNextId] = useState(1);
@@ -54,9 +57,9 @@ export default function App() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [clock, setClock] = useState(() => new Date());
-  const [notes, setNotes] = useState(readNotes);
+  const [notes, setNotes] = useState(() => readNotes());
   const [calculatorValue, setCalculatorValue] = useState('0');
-  const [workspaceFolders, setWorkspaceFolders] = useState<string[]>(readFolders);
+  const [workspaceFolders, setWorkspaceFolders] = useState<string[]>(() => readFolders());
   const [newFolder, setNewFolder] = useState('');
 
   useEffect(() => {
@@ -65,16 +68,46 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(notesKey, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
-  }, [notes]);
+    if (window.parent === window) return;
+    const handleBridgeMessage = (event: MessageEvent) => {
+      if (event.origin !== tikoraOrigin || event.source !== window.parent) return;
+      const message = event.data as { type?: string; payload?: Partial<BridgeSession> };
+      if (message?.type === 'TIKORA_SIGNED_OUT') {
+        setBridgeSession(null);
+        return;
+      }
+      if (message?.type === 'TIKORA_SESSION' && message.payload) {
+        const payload = message.payload;
+        if (typeof payload.userId !== 'string' || !payload.userId) return;
+        setBridgeSession({
+          userId: payload.userId,
+          displayName: typeof payload.displayName === 'string' ? payload.displayName : 'TIKORA user',
+          username: typeof payload.username === 'string' ? payload.username : '',
+          avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : '',
+        });
+      }
+    };
+    window.addEventListener('message', handleBridgeMessage);
+    window.parent.postMessage({ type: 'NEXORA_READY', version: 1 }, tikoraOrigin);
+    return () => window.removeEventListener('message', handleBridgeMessage);
+  }, []);
+
+  useEffect(() => {
+    setNotes(readNotes(bridgeSession?.userId));
+    setWorkspaceFolders(readFolders(bridgeSession?.userId));
+  }, [bridgeSession?.userId]);
+
+  useEffect(() => {
+    try { localStorage.setItem(bridgeSession?.userId ? `${notesKey}:${bridgeSession.userId}` : `${notesKey}:guest`, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
+  }, [notes, bridgeSession?.userId]);
 
   useEffect(() => {
     try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
   }, [edition]);
 
   useEffect(() => {
-    try { localStorage.setItem(foldersKey, JSON.stringify(workspaceFolders)); } catch { /* Workspace folders remain available for this session. */ }
-  }, [workspaceFolders]);
+    try { localStorage.setItem(bridgeSession?.userId ? `${foldersKey}:${bridgeSession.userId}` : `${foldersKey}:guest`, JSON.stringify(workspaceFolders)); } catch { /* Workspace folders remain available for this session. */ }
+  }, [workspaceFolders, bridgeSession?.userId]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
 
@@ -113,7 +146,10 @@ export default function App() {
     <main className={`nexora-shell ${edition}`}>
       <div className="desktop-topline">
         <div className="brand-lockup"><span className="brand-mark">N</span><span><b>NEXORA</b><small>OPERATING ENVIRONMENT</small></span></div>
-        <div className="edition-pill">{activeEdition.name}</div>
+        <div className="topline-actions">
+          {bridgeSession ? <span className="identity-chip" title={bridgeSession.username ? '@' + bridgeSession.username : bridgeSession.userId}>{bridgeSession.avatarUrl ? <img src={bridgeSession.avatarUrl} alt="" /> : <span className="identity-initial">{bridgeSession.displayName.slice(0, 1).toUpperCase()}</span>}<span>{bridgeSession.displayName}</span><button onClick={() => window.parent.postMessage({ type: 'NEXORA_SIGNOUT_REQUEST' }, tikoraOrigin)}>Sign out</button></span> : window.parent !== window ? <span className="identity-chip">Connecting to TIKORA…</span> : <span className="identity-chip">Standalone workspace</span>}
+          <div className="edition-pill">{activeEdition.name}</div>
+        </div>
       </div>
 
       <section className="desktop" aria-label="NEXORA desktop" onClick={() => { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }}>
