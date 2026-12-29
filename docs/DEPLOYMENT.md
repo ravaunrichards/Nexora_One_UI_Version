@@ -2,7 +2,7 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-A subsequent Media Player source update has passed CI on commit `31b59eee240957ccd98acf134106079c4d536451` (run `52598407780`: 28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities). Production deployment of that newer source is pending in this record until the Vercel deployment state is confirmed.
+Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and is deployed in Vercel production deployment `dpl_2FJ4q2o6a9MX7tSyUGDxBCsLQZt9`, state READY, aliases mapped without errors. Camera has since been added to main; its production release is pending CI and deployment verification.
 
 ## NEXORA standalone
 
