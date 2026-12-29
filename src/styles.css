@@ -133,3 +133,43 @@
 .nexora-shell.theme-light .settings-view>p,.nexora-shell.theme-light .settings-section>p{color:#657892}
 .nexora-shell.theme-light .setting-choice,.nexora-shell.theme-light .wallpaper-choice{background:white;border-color:#d1ddeb;color:#273c59}
 @media(max-width:600px){.wallpaper-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wallpaper-swatch{height:36px}}
+
+
+/* NEXORA Clock and Calendar applications */
+.nexora-clock-app,.nexora-calendar-app{display:grid;gap:18px;padding:8px;color:inherit}
+.clock-current{display:grid;gap:8px;padding:22px;border:1px solid #ffffff22;border-radius:14px;background:linear-gradient(135deg,#245f9c30,#8a6bd322);text-align:center}
+.clock-current>span,.clock-current small{color:#91a3bd;font-size:11px}
+.clock-current strong{font-size:clamp(32px,7vw,54px);font-variant-numeric:tabular-nums;letter-spacing:2px}
+.clock-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.clock-tool-card{display:grid;gap:12px;padding:16px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
+.clock-tool-card h3{margin:0;font-size:13px}
+.clock-tool-card>strong{font-size:26px;font-variant-numeric:tabular-nums}
+.clock-tool-card label{display:flex;align-items:center;gap:8px;font-size:11px}
+.clock-tool-card input{width:90px;min-width:0;padding:7px;border:1px solid #ffffff30;border-radius:6px;background:#ffffff10;color:inherit}
+.clock-tool-card button,.calendar-heading button,.calendar-agenda form button{border:0;border-radius:7px;padding:8px 12px;background:var(--nexora-accent);color:white;font-size:11px}
+.clock-tool-card button+button{margin-left:7px;background:#ffffff18;color:inherit}
+.clock-note,.calendar-note{margin:0;color:#8496ae;font-size:10px;line-height:1.5}
+.calendar-heading{display:flex;align-items:center;gap:8px}
+.calendar-heading h2{flex:1;margin:0;text-align:center;font-size:17px}
+.calendar-heading button{min-width:32px}
+.calendar-heading button:last-child{background:#ffffff18;color:inherit}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-grid>b{padding:8px 0;text-align:center;color:#91a3bd;font-size:10px}
+.calendar-day{position:relative;min-height:42px;border:1px solid #ffffff16;border-radius:7px;background:#ffffff08;color:inherit;font-size:11px}
+.calendar-day.selected{border-color:var(--nexora-accent);background:color-mix(in srgb,var(--nexora-accent) 24%,transparent)}
+.calendar-day.today span{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.calendar-day i{position:absolute;bottom:5px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--nexora-accent)}
+.calendar-empty{min-height:42px}
+.calendar-agenda{display:grid;gap:10px;padding:14px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08}
+.calendar-agenda h3{margin:0;font-size:12px}
+.calendar-agenda form{display:flex;gap:7px}
+.calendar-agenda form input{flex:1;min-width:0;padding:9px;border:1px solid #ffffff24;border-radius:7px;background:#ffffff0b;color:inherit;font-size:11px}
+.calendar-event{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border-radius:7px;background:#ffffff0a;font-size:11px}
+.calendar-event button{border:0;background:transparent;color:#e69a9a;font-size:10px}
+.calendar-empty-agenda{margin:0;color:#91a3bd;font-size:11px}
+.calendar-agenda [role=status]{margin:0;color:#e7b58a;font-size:10px}
+.nexora-shell.theme-light .clock-tool-card,.nexora-shell.theme-light .calendar-agenda{background:#fff;border-color:#d6e0ec}
+.nexora-shell.theme-light .clock-current{border-color:#d6e0ec}
+.nexora-shell.theme-light .clock-tool-card input,.nexora-shell.theme-light .calendar-agenda form input{background:#fff;border-color:#d6e0ec;color:#243954}
+.nexora-shell.theme-light .calendar-day{background:#fff;border-color:#d6e0ec;color:#243954}
+@media(max-width:520px){.clock-tools{grid-template-columns:1fr}.calendar-day{min-height:36px}.calendar-heading h2{font-size:14px}}
