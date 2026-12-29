@@ -19,6 +19,7 @@ const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 export const supabaseConfigured = Boolean(supabaseUrl && publishableKey);
 const SESSION_KEY = 'nexora.auth.session.v1';
 let standaloneSession: NexoraAuthSession | null = null;
+let refreshTimer: number | null = null;
 let bridgeAccessToken: string | null = null;
 let bridgeUserId: string | null = null;
 
@@ -35,10 +36,21 @@ function readStoredSession(): NexoraAuthSession | null {
 }
 function writeStoredSession(session: NexoraAuthSession | null) {
   standaloneSession = session;
-  try {
-    if (session) window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-    else window.localStorage.removeItem(SESSION_KEY);
-  } catch { /* The current session remains usable in memory when browser storage is disabled. */ }
+  if (typeof window !== 'undefined') {
+    if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+    refreshTimer = null;
+    try {
+      if (session) window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else window.localStorage.removeItem(SESSION_KEY);
+    } catch { /* The current session remains usable in memory when browser storage is disabled. */ }
+    if (session) {
+      const refreshDelay = Math.max(1000, (session.expires_at - Math.floor(Date.now() / 1000) - 60) * 1000);
+      refreshTimer = window.setTimeout(() => {
+        void refreshStandaloneSession(session).catch(() => writeStoredSession(null));
+      }, refreshDelay);
+    }
+    window.dispatchEvent(new CustomEvent('nexora-auth-changed', { detail: session?.user ?? null }));
+  }
 }
 function normalizeSession(value: Record<string, unknown>): NexoraAuthSession | null {
   if (typeof value.access_token !== 'string' || typeof value.refresh_token !== 'string' || !value.user || typeof value.user !== 'object') return null;
@@ -90,7 +102,7 @@ export async function restoreStandaloneSession(): Promise<NexoraAuthUser | null>
     if (session.expires_at <= Math.floor(Date.now() / 1000) + 90) session = await refreshStandaloneSession(session);
     const user = await authRequest<NexoraAuthUser>('/user', session.access_token);
     if (!user?.id || user.id !== session.user.id) throw new Error('The stored NEXORA session could not be verified.');
-    standaloneSession = { ...session, user };
+    writeStoredSession({ ...session, user });
     return user;
   } catch {
     writeStoredSession(null);
