@@ -221,7 +221,9 @@ export default function App() {
   }
 
   function toggleQuickSetting(key: keyof typeof quickSettings) {
+    const nextValue = !quickSettings[key];
     setQuickSettings((current) => ({ ...current, [key]: !current[key] }));
+    if (key === 'focus' && nextValue) setNotificationsOpen(false);
   }
 
   function openStartSearch() {
@@ -291,7 +293,7 @@ export default function App() {
         <div className="taskbar-running">{windows.filter((item) => item.desktopId === activeDesktopId).map((item) => <button key={item.id} className={activeId === item.id ? 'taskbar-app active' : 'taskbar-app'} onClick={() => { updateWindow(item.id, { minimized: false }); setActiveId(item.id); }}>{applications.find((app) => app.id === item.app)?.icon}<span>{item.title}</span></button>)}</div>
         <div className="system-tray">
           <button onClick={() => { setQuickOpen((value) => !value); setStartOpen(false); setNotificationsOpen(false); }} aria-label="Quick settings">⌁</button>
-          <button className="clock-button" onClick={() => { setNotificationsOpen((value) => !value); setQuickOpen(false); setStartOpen(false); }}><span>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><small>{clock.toLocaleDateString()}</small></button>
+          <button className="clock-button" disabled={quickSettings.focus} title={quickSettings.focus ? "Focus mode is on" : "Open notifications"} onClick={() => { setNotificationsOpen((value) => !value); setQuickOpen(false); setStartOpen(false); }}><span>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><small>{clock.toLocaleDateString()}</small></button>
         </div>
       </footer>
 
