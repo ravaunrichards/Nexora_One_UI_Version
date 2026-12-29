@@ -12,11 +12,18 @@ The edition selector changes a shared shell theme and edition identity. It curre
 
 Future edition work should use configuration profiles and capability manifests rather than duplicating the OS core. Keep user files, installed applications, and identity independent of the selected visual edition.
 
-## TIKORA integration boundary
+## TIKORA integration
 
-The standalone repository is kept separate from the existing TIKORA repository. A production integration must use TIKORA's existing authentication, profile, authorization, notification, and shared service contracts. Do not create a second identity provider or duplicate user database.
+TIKORA now has a NEXORA feature route and navigation entry. It loads the standalone NEXORA production origin inside an iframe through `src/NexoraFeature.tsx`. The bridge uses strict origin and window-source checks with the allowlisted production origins:
 
-The TIKORA application has an existing feature-navigation architecture and existing standalone modules. Integration should follow its established feature bridge/module loading conventions. No production NEXORA route or embedded service URL is declared until an actual deployed URL and authenticated integration path are verified.
+- TIKORA: `https://tikora-frontend-v2-tgs5.onrender.com`
+- NEXORA: `https://nexora-os-mu.vercel.app`
+
+TIKORA sends only the authenticated user ID and profile display fields to NEXORA. It does not send access or refresh tokens. NEXORA keeps the bridged identity in memory and scopes local workspace notes/folders by TIKORA user ID. A NEXORA sign-out request is routed back to TIKORA's existing local sign-out flow. When TIKORA session state is cleared, its NEXORA feature is removed with the authenticated route.
+
+This is a profile/session-presence bridge, not yet full backend authorization. NEXORA does not currently call TIKORA APIs or Supabase with the user's bearer token, and standalone direct sign-in is not configured. Cloud file sync, server-side user storage, role-based permissions, admin controls, and session revocation across independent browser contexts remain unimplemented. Do not describe those as complete.
+
+The Vercel GitHub integration is not installed, so the current Vercel deployment is a manually uploaded source snapshot. The TIKORA feature route is committed in the TIKORA repository; production use requires the updated NEXORA snapshot to be redeployed and the TIKORA production build to finish successfully.
 
 ## Native companion boundary
 
