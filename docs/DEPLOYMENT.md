@@ -53,3 +53,14 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - Build output: Vite production bundle completed successfully. CI on the same commit passed 11/11 tests, TypeScript, production build, and dependency audit.
 - Deployment model: explicit Vercel Git-source deployment; automatic Git deployment is not linked in the Vercel project context.
 - TIKORA integration: TIKORA source has the NEXORA route and iframe bridge, but the TIKORA Render frontend's latest recorded live deployment is still commit `a3eb99acefc8f162651705a61cfbf071499a64db`. Do not report the integrated production journey as live until Render records a deployment containing the NEXORA route.
+
+
+## Current production deployment
+
+- Production URL: https://nexora-os-mu.vercel.app
+- Vercel deployment: `dpl_EgRroKTqPumbFbwbYDprGwakrRJx`
+- Source: `ravaunrichards/Nexora_One_UI_Version` main commit `6936d6f6f0ffda55767ba539e715cf450781900c`
+- Vercel deployment state: READY; alias lookup confirms the production domain maps to this deployment.
+- Build output: Vite production bundle completed successfully. CI on the same commit passed 17/17 unit tests, TypeScript, production build, and dependency audit.
+- Deployment model: explicit Vercel Git-source deployment; automatic Git deployment is not linked in the Vercel project context.
+- TIKORA integration: TIKORA PR #715 merged as `790a1c4582d62f0eaa39c0ea1816ae33851815c9`; main CI and Android checks are still running. The TIKORA Render frontend's latest recorded live deployment remains commit `a3eb99acefc8f162651705a61cfbf071499a64db`. Do not report the integrated production journey as live until Render records a deployment containing the NEXORA route.
