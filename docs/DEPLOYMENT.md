@@ -85,3 +85,11 @@ Vercel reports the production deployment as READY and its build logs show a succ
 - Latest Render live deployment still serves commit `a3eb99acefc8f162651705a61cfbf071499a64db` from 17:51Z.
 - Render service event history contains no source-change, build-start, or deploy-start event after 17:52Z, even after the successful commit checks. The GitHub deployment workflow only validates the target and relies on Render's configured auto-deploy; it does not manually trigger Render.
 - Required owner action: reconnect/reauthorize the Render GitHub integration/webhook for `ravaunrichards/Tikora` main so Render receives the push event. No manual deployment was triggered because the service's auto-deploy is enabled.
+
+
+## Clock and Calendar release candidate
+
+- Source commit: `ec0fc09f284575b7b86ed5df385c18d00bd28487`.
+- GitHub Actions run `52591201287`: 19/19 tests passed, TypeScript passed, Vite production build passed, dependency audit found 0 vulnerabilities.
+- Vercel production deployment initiated: `dpl_68JKzsJpDsc3EXdWm69oiPQxRg4f`. Confirm READY state and alias assignment before treating this release as live.
+- New apps: local Clock (clock, stopwatch, countdown timer) and Calendar (month navigation, local event creation/deletion, per-user local storage).
