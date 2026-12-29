@@ -24,9 +24,18 @@ const applications: { id: AppId; name: string; icon: string; description: string
 
 const notesKey = 'nexora.workspace.notes.v1';
 const editionKey = 'nexora.workspace.edition.v1';
+const foldersKey = 'nexora.workspace.folders.v1';
 
 function readNotes(): string {
   try { return localStorage.getItem(notesKey) ?? ''; } catch { return ''; }
+}
+
+function readFolders(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(foldersKey) ?? 'null') as unknown;
+    if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return value;
+  } catch { /* Use the default workspace when stored data is unavailable. */ }
+  return ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos'];
 }
 
 function readEdition(): EditionId {
@@ -47,7 +56,7 @@ export default function App() {
   const [clock, setClock] = useState(() => new Date());
   const [notes, setNotes] = useState(readNotes);
   const [calculatorValue, setCalculatorValue] = useState('0');
-  const [workspaceFolders, setWorkspaceFolders] = useState<string[]>(['Documents', 'Downloads', 'Pictures', 'Music', 'Videos']);
+  const [workspaceFolders, setWorkspaceFolders] = useState<string[]>(readFolders);
   const [newFolder, setNewFolder] = useState('');
 
   useEffect(() => {
@@ -62,6 +71,10 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
   }, [edition]);
+
+  useEffect(() => {
+    try { localStorage.setItem(foldersKey, JSON.stringify(workspaceFolders)); } catch { /* Workspace folders remain available for this session. */ }
+  }, [workspaceFolders]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
 
