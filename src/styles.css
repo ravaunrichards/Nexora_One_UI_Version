@@ -173,3 +173,13 @@
 .nexora-shell.theme-light .clock-tool-card input,.nexora-shell.theme-light .calendar-agenda form input{background:#fff;border-color:#d6e0ec;color:#243954}
 .nexora-shell.theme-light .calendar-day{background:#fff;border-color:#d6e0ec;color:#243954}
 @media(max-width:520px){.clock-tools{grid-template-columns:1fr}.calendar-day{min-height:36px}.calendar-heading h2{font-size:14px}}
+
+
+/* Original NEXORA historical-generation visual profiles */
+.nexora-shell.nexora-vista,.nexora-shell.nexora-vista-starter,.nexora-shell.nexora-vista-home-basic,.nexora-shell.nexora-vista-home-premium,.nexora-shell.nexora-vista-business,.nexora-shell.nexora-vista-enterprise,.nexora-shell.nexora-vista-ultimate{background:radial-gradient(ellipse at 50% 0%,#80c9e855,transparent 48%),linear-gradient(145deg,#153e5a,#1d5670 55%,#122e4a)}
+.nexora-shell.nexora-xp,.nexora-shell.nexora-xp-home,.nexora-shell.nexora-xp-professional,.nexora-shell.nexora-xp-media-center,.nexora-shell.nexora-xp-tablet,.nexora-shell.nexora-xp-starter,.nexora-shell.nexora-xp-x64{background:linear-gradient(145deg,#145a91,#1d80a9 48%,#17436d)}
+.nexora-shell.nexora-2000,.nexora-shell.nexora-2000-professional,.nexora-shell.nexora-2000-server,.nexora-shell.nexora-2000-advanced-server,.nexora-shell.nexora-2000-datacenter,.nexora-shell.nexora-nt{background:linear-gradient(145deg,#283b58,#475d78 52%,#1c2e48)}
+.nexora-shell.nexora-me,.nexora-shell.nexora-98,.nexora-shell.nexora-95,.nexora-shell.nexora-3{background:linear-gradient(145deg,#405d83,#647b9c 48%,#263e63)}
+.nexora-shell[class*="nexora-vista"] .brand-mark,.nexora-shell[class*="nexora-vista"] .about-symbol{background:linear-gradient(145deg,#d7f5ff,#75c7ef);color:#12334d}
+.nexora-shell[class*="nexora-xp"] .brand-mark,.nexora-shell[class*="nexora-xp"] .about-symbol{background:linear-gradient(145deg,#f4d66b,#6ebd80);color:#183e45}
+.nexora-shell[class*="nexora-2000"] .brand-mark,.nexora-shell[class*="nexora-2000"] .about-symbol{background:linear-gradient(145deg,#dce5f2,#8da4c3);color:#1e304c}
