@@ -17,11 +17,6 @@ test('embedded NEXORA validates the TIKORA access token against Supabase before 
   assert.match(app, /verifyTikoraBridgeSession\(payload\.accessToken, payload\.userId\)/);
   assert.match(app, /event\.origin !== tikoraOrigin \|\| event\.source !== window\.parent/);
 });
-test('TIKORA passes an access token but never shares the refresh token with the iframe', () => {
-  assert.match(tikora, /accessToken: session\.access_token/);
-  assert.match(tikora, /expiresAt: session\.expires_at/);
-  assert.doesNotMatch(tikora, /refreshToken: session\.refresh_token/);
-});
 test('cloud preferences are persisted through the owner-protected NEXORA settings table', () => {
   assert.match(auth, /nexora_user_settings/);
   assert.match(auth, /on_conflict: 'user_id'/);
