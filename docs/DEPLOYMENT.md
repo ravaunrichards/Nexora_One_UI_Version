@@ -2,6 +2,8 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
+A subsequent Media Player source update has passed CI on commit `31b59eee240957ccd98acf134106079c4d536451` (run `52598407780`: 28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities). Production deployment of that newer source is pending in this record until the Vercel deployment state is confirmed.
+
 ## NEXORA standalone
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
