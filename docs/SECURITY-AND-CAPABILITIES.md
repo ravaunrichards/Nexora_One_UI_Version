@@ -68,3 +68,8 @@ Screen capture is never requested automatically. The user must select Start scre
 ## Microphone privacy
 
 Voice Recorder does not request microphone access on launch. Recording begins only after explicit user action and the browser permission prompt. It captures audio only, saves the recording to the local per-user Music folder through the shared workspace validation, and stops the microphone tracks when the recording ends or the app unmounts. No audio is transmitted to a server.
+
+
+## Shared TIKORA Supabase security-advisor snapshot (2026-12-29)
+
+The connected project reported zero critical security findings and four project-wide warnings: public-executable SECURITY DEFINER functions, signed-in-user-executable SECURITY DEFINER functions, disabled leaked-password protection, and an extension installed in the public schema. None of the four findings names the new NEXORA settings table. The NEXORA settings table itself has RLS enabled, exactly four owner-only policies, no anon table privileges, and authenticated-user CRUD grants. The broader TIKORA warnings were not changed because altering existing RPC execution grants or global Auth password policy without mapping their consumers could break established TIKORA features.
