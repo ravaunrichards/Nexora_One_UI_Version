@@ -2,27 +2,28 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-The current NEXORA source adds shared Supabase authentication, a verified TIKORA access-token bridge, and cloud-persisted edition/appearance settings. TIKORA CI runs `52602404844` and `52602404766` passed after the access-token handoff change. NEXORA CI run `52602952367` failed because a test imported a file from a sibling repository; that test was removed and the corrected commit is awaiting a fresh CI result. The previous production source remains `0877f238135dcff9efe9d7fa3c735229272f48b3` until the corrected NEXORA build passes and is redeployed.
+NEXORA shared Supabase authentication, TIKORA access-token verification, expiry rejection, and cloud-persisted edition/appearance preferences are now deployed. NEXORA CI run `52604062766` passed 31/31 tests, TypeScript, Vite production build, and dependency audit (0 vulnerabilities). Production deployment `dpl_6et2o9BN2DuQZS69hAP4paoKMXMT` is READY from commit `548c723576ef6e76f1322bc8d817149528657648`.
 
 ## NEXORA standalone
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
-- Application source commit deployed: `0877f238135dcff9efe9d7fa3c735229272f48b3`.
-- CI evidence: `52599875125` — 28/28 tests passed, TypeScript, Vite production build, and dependency audit found 0 vulnerabilities on the exact deployed commit `0877f238135dcff9efe9d7fa3c735229272f48b3`.
-- Vercel production deployment: `dpl_2qM1ksJGBJ5YD8eyQWn5MUqwEn9R`, state `READY`, alias error `null`.
+- Application source commit deployed: `548c723576ef6e76f1322bc8d817149528657648`.
+- CI evidence: `52604062766` — 31/31 tests passed, TypeScript, Vite production build, and dependency audit found 0 vulnerabilities on the exact deployed commit `548c723576ef6e76f1322bc8d817149528657648`.
+- Vercel production deployment: `dpl_6et2o9BN2DuQZS69hAP4paoKMXMT`, state `READY`, alias error `null`.
 - Production aliases: https://nexora-os-mu.vercel.app and https://nexora-os-ravaunrichards.vercel.app.
 - Vercel build log confirms `tsc --noEmit && vite build` completed successfully; dependency audit found 0 vulnerabilities. Runtime log query for the deployment's latest 30-minute window returned no records.
 - This release includes Photos (per-user IndexedDB Pictures gallery, raster image import, preview, download, Recycle Bin integration), Media Player (local audio/video import and browser-native playback), Camera (permission-gated still capture and MediaRecorder video capture to Pictures/Videos), Snipping Tool (permission-gated screen/window/tab capture with PNG screenshots saved to Pictures), and Voice Recorder (permission-gated audio-only capture saved to Music). These modules use browser-local storage only; no cloud sync.
-- Camera hardware permissions, actual capture, screen-share picker behavior, microphone recording, and media playback have not been independently exercised on physical devices. A web-viewer fetch of the production page was inaccessible in this environment, so an interactive production journey was not independently verified.
+- Vercel production environment includes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for production, preview and development. No service-role key is exposed in the browser bundle. The deployment runtime log query returned no records in the checked 30-minute window.
+- Camera hardware permissions, screen-share picker behavior, microphone recording, and media playback have not been independently exercised on physical devices. Actual sign-in, signup, token refresh, cloud settings CRUD, and the integrated TIKORA iframe flow still require an authenticated interactive browser test.
 
 ## TIKORA integration
 
-- TIKORA repository: `ravaunrichards/Tikora`; NEXORA route remains in `src/App.tsx`, with the bridge in `src/NexoraFeature.tsx`.
-- The bridge uses strict origin and iframe-window validation, passes the current short-lived access token and profile fields only to the trusted NEXORA iframe, and never sends the refresh token. NEXORA verifies the token with the shared Supabase Auth endpoint and checks the user ID before accepting the profile. The separate close request returns to TIKORA without signing out.
+- TIKORA repository: `ravaunrichards/Tikora`; NEXORA route remains in `src/App.tsx`, with the bridge in `src/NexoraFeature.tsx`. Latest bridge source commit `205d24df5f541ae99f505d11c2519ba48e095e21` is undergoing CI; it adds expired-session recovery status.
+- The bridge uses strict origin and iframe-window validation, passes the current short-lived access token and profile fields only to the trusted NEXORA iframe, and never sends the refresh token. NEXORA verifies the token with the shared Supabase Auth endpoint and checks the user ID and expiry before accepting the profile. The separate close request returns to TIKORA without signing out.
 - Current live Render frontend deployment: `dep-dcq0b9on74is73e24k60`, service `srv-dckcf13l550s73958itg`, state `live`, source commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`.
 - Older Render deployment `dep-dcq09onlot8c73ekccdg` is deactivated; do not use it as the current live deployment.
 - TIKORA main has since advanced to `f3e28b4d1c6043fd707e87fcb7ae682a26907989`; the live frontend deployment is still pinned to the tested frontend commit above. The latest main commit is a release-trigger commit, not proof of a new frontend build.
-- TIKORA CI passed, but the updated source has not yet been deployed to Render and no full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA has been performed.
+- TIKORA CI for the latest expired-session recovery commit is pending. The current Render frontend remains on commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8` until the post-CI deployment flow detects the new source change. No full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA has been performed.
 
 ## Remaining production/security caveats
 
