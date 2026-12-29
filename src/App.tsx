@@ -237,6 +237,7 @@ export default function App() {
       if (message?.type === 'TIKORA_SESSION' && message.payload) {
         const payload = message.payload;
         if (typeof payload.userId !== 'string' || !payload.userId || typeof payload.accessToken !== 'string' || !payload.accessToken) return;
+        if (typeof payload.expiresAt !== 'number' || payload.expiresAt <= Math.floor(Date.now() / 1000)) return;
         void verifyTikoraBridgeSession(payload.accessToken, payload.userId).then(() => {
           setBridgeSession({ userId: payload.userId!, displayName: typeof payload.displayName === 'string' ? payload.displayName : 'TIKORA user', username: typeof payload.username === 'string' ? payload.username : '', avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : '' });
         }).catch(() => { clearTikoraBridgeSession(); setBridgeSession(null); });
