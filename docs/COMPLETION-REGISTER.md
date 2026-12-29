@@ -13,7 +13,7 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | Quick settings panel | Partially implemented; new session controls on PR #3 | Brightness and Night Light affect the NEXORA desktop; Focus suppresses the notification panel; Battery Saver caps interface brightness. Network/Bluetooth are explicitly session indicators only, not host hardware controls; volume and native device controls remain unavailable |
 | Notification panel | Implemented; build-verified, manual UX not verified | Local empty state and session actions |
 | Edition profiles | Partially implemented | NEXORA 11/10/8/7/Classic; requested historical catalogue and distinct experiences remain |
-| Explorer | Partially implemented; merged and CI-verified | PR #1 merged as `be2e3983f8ff2aa1370e967646fc148111cc3388`; IndexedDB-backed per-user folders/files, upload/drop, download, rename, delete, and quick-access folders. Copy/move/search/archive/share/recycle-bin, cloud sync, and physical disk integration remain incomplete |
+| Explorer | Partially implemented; PR #4 adds more operations, CI pending | Main includes per-user IndexedDB folders/files, upload/drop, download, rename, delete, and quick access. PR #4 adds copy/move, current-folder search, Recycle Bin restore/permanent delete, and IndexedDB operation tests. Archive/share/cloud sync/physical disk integration remain incomplete |
 | Notepad | Implemented; build-verified, manual UX not verified | Local-storage note persistence |
 | Calculator | Implemented; unit-tested | Five Node unit tests pass for precedence, parentheses, unary signs, decimals, malformed input, and division by zero |
 | Task Manager | Partially implemented | Shows NEXORA windows only, not host OS processes |

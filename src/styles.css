@@ -76,3 +76,9 @@
 .brightness-control input{width:100%;accent-color:#72b7ff}
 .quick-panel p{font-size:10px;line-height:1.55;color:#a7b9d2}
 .system-tray>button:disabled{opacity:.4;cursor:not-allowed}
+
+
+.nexora-explorer-search{flex:1;min-width:120px;max-width:220px;border:1px solid #d7e0ed;border-radius:7px;padding:9px 10px;color:#20334e;background:white;font-size:11px}
+.nexora-file-actions{flex-wrap:wrap}
+.nexora-file-actions button{padding:4px 3px}
+@media(max-width:650px){.nexora-explorer-search{max-width:none;min-width:100%}.nexora-file-actions button{font-size:8px}}
