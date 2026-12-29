@@ -2,7 +2,7 @@
 
 This section supersedes older release entries below. Older entries are retained as historical deployment records.
 
-Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI run `52598407780` (28/28 tests, TypeScript, Vite build, 0 dependency vulnerabilities) and was superseded by the Camera release. Camera implementation commit `14792960046078c4711be553b4eb635852affebc` passed CI run `52598810904` (28/28 tests, TypeScript and Vite build). Follow-up MIME fallback commit `b34b23fa94490fc272a2d428136481ecf738d185` was the previous production source. Snipping Tool has since been added and deployed from `c316e6f9f7f80a146c63503d751d18304cdab08e`. Voice Recorder has since been added. CI run `52599875125` passed 28/28 tests, TypeScript, Vite build and dependency audit (0 vulnerabilities). Current production source commit is `0877f238135dcff9efe9d7fa3c735229272f48b3`.
+The current NEXORA source adds shared Supabase authentication, a verified TIKORA access-token bridge, and cloud-persisted edition/appearance settings. TIKORA CI runs `52602404844` and `52602404766` passed after the access-token handoff change. NEXORA CI run `52602952367` failed because a test imported a file from a sibling repository; that test was removed and the corrected commit is awaiting a fresh CI result. The previous production source remains `0877f238135dcff9efe9d7fa3c735229272f48b3` until the corrected NEXORA build passes and is redeployed.
 
 ## NEXORA standalone
 
@@ -18,16 +18,16 @@ Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI 
 ## TIKORA integration
 
 - TIKORA repository: `ravaunrichards/Tikora`; NEXORA route remains in `src/App.tsx`, with the bridge in `src/NexoraFeature.tsx`.
-- The bridge still uses strict origin and iframe-window validation, passes profile/session-presence fields (not bearer tokens), and handles a distinct close request that returns to TIKORA without signing out.
+- The bridge uses strict origin and iframe-window validation, passes the current short-lived access token and profile fields only to the trusted NEXORA iframe, and never sends the refresh token. NEXORA verifies the token with the shared Supabase Auth endpoint and checks the user ID before accepting the profile. The separate close request returns to TIKORA without signing out.
 - Current live Render frontend deployment: `dep-dcq0b9on74is73e24k60`, service `srv-dckcf13l550s73958itg`, state `live`, source commit `1f39ca69d741d9e0b6f8c79847f6a754eae722d8`.
 - Older Render deployment `dep-dcq09onlot8c73ekccdg` is deactivated; do not use it as the current live deployment.
 - TIKORA main has since advanced to `f3e28b4d1c6043fd707e87fcb7ae682a26907989`; the live frontend deployment is still pinned to the tested frontend commit above. The latest main commit is a release-trigger commit, not proof of a new frontend build.
-- The source and deployment are verified, but no full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA was performed.
+- TIKORA CI passed, but the updated source has not yet been deployed to Render and no full interactive production test of login, iframe handshake, app operation, and return-to-TIKORA has been performed.
 
 ## Remaining production/security caveats
 
 - NEXORA remains a browser-based OS shell, not a native operating system. Physical device power controls, unrestricted disk access, kernel drivers, and native antivirus require a separately designed and trusted native companion.
-- The current TIKORA bridge does not provide backend authorization or cloud persistence. Standalone authentication, Supabase-backed NEXORA data, role-based administration, cloud sync/backup, and cross-device session revocation remain unimplemented.
+- NEXORA authentication now uses the existing Supabase project; the initial per-user edition/appearance preferences table is applied with RLS. Cloud file sync/backup, role-based NEXORA administration, and cross-device session revocation remain unimplemented.
 - No claim of complete NEXORA OS production readiness or project closure is made by this deployment record.
 
 ---
