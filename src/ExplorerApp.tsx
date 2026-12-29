@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type DragEvent, type FormEvent } from 'react';
 import {
   createWorkspaceFolder,
+  ensureDefaultWorkspaceFolders,
   deleteWorkspaceEntry,
   listWorkspaceEntries,
   readWorkspaceFile,
@@ -21,6 +22,7 @@ export default function ExplorerApp() {
 
   const refresh = useCallback(async () => {
     try {
+      await ensureDefaultWorkspaceFolders();
       setEntries(await listWorkspaceEntries(current.id));
       setMessage('');
     } catch (error) {
@@ -104,9 +106,11 @@ export default function ExplorerApp() {
     <div className="nexora-explorer" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
       <aside className="nexora-explorer-sidebar">
         <b>Quick access</b>
-        {['Home', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos', 'Recycle Bin', 'This PC'].map((label) => (
-          <button key={label} className={label === 'Home' && current.id === null ? 'selected' : ''} onClick={() => setPath([{ id: null, name: 'Home' }])}>{label}</button>
-        ))}
+        {['Home', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos'].map((label) => {
+          const folder = entries.find((entry) => entry.type === 'folder' && entry.name.toLocaleLowerCase() === label.toLocaleLowerCase());
+          const selected = label === 'Home' ? current.id === null : current.id === folder?.id;
+          return <button key={label} className={selected ? 'selected' : ''} onClick={() => setPath(label === 'Home' || !folder ? [{ id: null, name: 'Home' }] : [{ id: null, name: 'Home' }, { id: folder.id, name: folder.name }])}>{label}</button>;
+        })}
         <p>Browser workspace</p>
       </aside>
       <section className="nexora-explorer-main">
