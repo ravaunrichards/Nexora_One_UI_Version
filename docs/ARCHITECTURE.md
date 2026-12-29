@@ -43,3 +43,6 @@ The selector includes 64 original NEXORA profiles across Windows 11, Windows 10,
 ## Paint application
 
 NEXORA Paint uses a browser canvas with pointer/touch drawing, adjustable brush color and size, clear, and PNG export. Drawings remain in the active page session until exported; no cloud or persistent project storage is configured.
+
+
+Clock formatting and countdown-duration validation are isolated in `src/utils/clock.ts` and covered by `tests/clock.test.mjs`. Countdown completion is handled through React effects rather than nested state updates.
