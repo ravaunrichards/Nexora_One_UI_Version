@@ -39,6 +39,7 @@ npm test
 - Media Player with local audio/video import, playlist, browser-native playback, download, and Recycle Bin integration.
 - Camera with permission-gated photo capture and video recording saved to the local Pictures and Videos folders.
 - Snipping Tool with permission-gated screen/window/tab capture and PNG screenshots saved to Pictures.
+- Voice Recorder with permission-gated microphone recording saved to the local Music folder.
 - IndexedDB-backed browser workspace with folders, file upload/drop, download, rename, and delete.
 - Browser-safe storage model with explicit capability and size-limit notices.
 - Responsive layout and keyboard-accessible controls.
