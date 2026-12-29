@@ -183,3 +183,14 @@
 .nexora-shell[class*="nexora-vista"] .brand-mark,.nexora-shell[class*="nexora-vista"] .about-symbol{background:linear-gradient(145deg,#d7f5ff,#75c7ef);color:#12334d}
 .nexora-shell[class*="nexora-xp"] .brand-mark,.nexora-shell[class*="nexora-xp"] .about-symbol{background:linear-gradient(145deg,#f4d66b,#6ebd80);color:#183e45}
 .nexora-shell[class*="nexora-2000"] .brand-mark,.nexora-shell[class*="nexora-2000"] .about-symbol{background:linear-gradient(145deg,#dce5f2,#8da4c3);color:#1e304c}
+
+
+/* NEXORA Paint */
+.nexora-paint-app{display:grid;gap:10px;padding:12px;color:inherit}
+.paint-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.paint-toolbar label{display:flex;align-items:center;gap:7px;color:#71839c;font-size:10px}
+.paint-toolbar input[type=color]{width:32px;height:28px;padding:2px;border:1px solid #d3deeb;border-radius:6px;background:transparent}
+.paint-toolbar input[type=range]{width:90px;accent-color:var(--nexora-accent)}
+.paint-toolbar button{border:0;border-radius:7px;padding:8px 11px;background:var(--nexora-accent);color:white;font-size:10px}
+.nexora-paint-app canvas{display:block;width:100%;height:auto;max-height:calc(100% - 105px);aspect-ratio:16/9;border:1px solid #d6e0ec;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}
+.nexora-paint-app p,.nexora-paint-app small{margin:0;color:#8192a8;font-size:10px;line-height:1.5}
