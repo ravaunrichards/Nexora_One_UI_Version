@@ -34,6 +34,7 @@ npm test
 - Edition profile selector with 64 original NEXORA historical-generation and edition profiles using a shared application shell.
 - Clock application with local time, stopwatch and countdown timer.
 - Calendar application with month navigation and per-user local event reminders.
+- Paint application with pointer/touch drawing and PNG export.
 - IndexedDB-backed browser workspace with folders, file upload/drop, download, rename, and delete.
 - Browser-safe storage model with explicit capability and size-limit notices.
 - Responsive layout and keyboard-accessible controls.
