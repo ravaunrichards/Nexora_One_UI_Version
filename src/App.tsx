@@ -2,6 +2,7 @@ import { evaluateExpression } from './utils/arithmetic.js';
 import ExplorerApp from './ExplorerApp';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
+import { filterApplications } from './utils/app-search';
 
 type EditionId = 'nexora-11' | 'nexora-10' | 'nexora-8' | 'nexora-7' | 'nexora-classic';
 type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager';
@@ -60,11 +61,17 @@ export default function App() {
   const [clock, setClock] = useState(() => new Date());
   const [notes, setNotes] = useState(() => readNotes());
   const [calculatorValue, setCalculatorValue] = useState('0');
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [quickSettings, setQuickSettings] = useState({ network: false, bluetooth: false, focus: false, nightLight: false, batterySaver: false });
+  const [brightness, setBrightness] = useState(80);
 
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => { if (startOpen) searchInputRef.current?.focus(); }, [startOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -213,6 +220,19 @@ export default function App() {
     }
   }
 
+  function toggleQuickSetting(key: keyof typeof quickSettings) {
+    const nextValue = !quickSettings[key];
+    setQuickSettings((current) => ({ ...current, [key]: !current[key] }));
+    if (key === 'focus' && nextValue) setNotificationsOpen(false);
+  }
+
+  function openStartSearch() {
+    setSearchQuery('');
+    setStartOpen(true);
+    setQuickOpen(false);
+    setNotificationsOpen(false);
+  }
+
   function evaluateCalculator() {
     try { setCalculatorValue(String(evaluateExpression(calculatorValue))); }
     catch { setCalculatorValue('Invalid expression'); }
@@ -228,7 +248,7 @@ export default function App() {
         </div>
       </div>
 
-      <section ref={desktopRef} className="desktop" aria-label={"NEXORA desktop — " + (desktops.find((item) => item.id === activeDesktopId)?.name ?? "Desktop " + activeDesktopId)} onClick={() => { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }}>
+      <section ref={desktopRef} className="desktop" style={{ filter: "brightness(" + ((quickSettings.batterySaver ? Math.min(brightness, 60) : brightness) / 100) + ")" + (quickSettings.nightLight ? " sepia(.14)" : "") }} aria-label={"NEXORA desktop — " + (desktops.find((item) => item.id === activeDesktopId)?.name ?? "Desktop " + activeDesktopId)} onClick={() => { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }}>
         <div className="desktop-icons">
           {applications.slice(0, 5).map((app) => (
             <button className="desktop-icon" key={app.id} onClick={(event) => { event.stopPropagation(); launch(app.id); }}>
@@ -268,18 +288,18 @@ export default function App() {
 
       <footer className="taskbar">
         <button className={startOpen ? 'start-button active' : 'start-button'} onClick={() => { setStartOpen((value) => !value); setQuickOpen(false); setNotificationsOpen(false); }} aria-label="Open Start menu"><span className="start-glyph">✦</span></button>
-        <button className="taskbar-search" onClick={() => launch('explorer')}>⌕ <span>Search</span></button>
+        <button className="taskbar-search" onClick={openStartSearch}>⌕ <span>Search</span></button>
         <div className="virtual-desktop-switcher">{desktops.map((desktop) => <div className={desktop.id === activeDesktopId ? "virtual-desktop active" : "virtual-desktop"} key={desktop.id}><button aria-label={"Switch to " + desktop.name} onClick={() => switchDesktop(desktop.id)}>{desktop.name}</button>{desktops.length > 1 && <button className="remove-desktop" aria-label={"Close " + desktop.name} onClick={() => removeDesktop(desktop.id)}>×</button>}</div>)}<button className="add-desktop" aria-label="Add virtual desktop" title={desktops.length >= 4 ? "Maximum of four desktops" : "Add virtual desktop"} disabled={desktops.length >= 4} onClick={createDesktop}>+</button></div>
         <div className="taskbar-running">{windows.filter((item) => item.desktopId === activeDesktopId).map((item) => <button key={item.id} className={activeId === item.id ? 'taskbar-app active' : 'taskbar-app'} onClick={() => { updateWindow(item.id, { minimized: false }); setActiveId(item.id); }}>{applications.find((app) => app.id === item.app)?.icon}<span>{item.title}</span></button>)}</div>
         <div className="system-tray">
           <button onClick={() => { setQuickOpen((value) => !value); setStartOpen(false); setNotificationsOpen(false); }} aria-label="Quick settings">⌁</button>
-          <button className="clock-button" onClick={() => { setNotificationsOpen((value) => !value); setQuickOpen(false); setStartOpen(false); }}><span>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><small>{clock.toLocaleDateString()}</small></button>
+          <button className="clock-button" disabled={quickSettings.focus} title={quickSettings.focus ? "Focus mode is on" : "Open notifications"} onClick={() => { setNotificationsOpen((value) => !value); setQuickOpen(false); setStartOpen(false); }}><span>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><small>{clock.toLocaleDateString()}</small></button>
         </div>
       </footer>
 
-      {startOpen && <div className="start-panel" onClick={(event) => event.stopPropagation()}><div className="start-heading"><div><span className="avatar">N</span><div><b>NEXORA</b><small>{activeEdition.name}</small></div></div><button onClick={() => launch('settings')}>⚙</button></div><div className="start-search">⌕ <span>Search apps and workspace</span></div><h3>Pinned</h3><div className="start-app-grid">{applications.map((app) => <button key={app.id} onClick={() => launch(app.id)}><span>{app.icon}</span><small>{app.name}</small></button>)}</div><div className="start-bottom"><span>Workspace session</span><button onClick={() => { setStartOpen(false); setNotificationsOpen(true); }}>Power & session</button></div></div>}
+      {startOpen && <div className="start-panel" onClick={(event) => event.stopPropagation()}><div className="start-heading"><div><span className="avatar">N</span><div><b>NEXORA</b><small>{activeEdition.name}</small></div></div><button onClick={() => launch('settings')}>⚙</button></div><input ref={searchInputRef} className="start-search-input" aria-label="Search NEXORA apps" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search apps and settings" /><h3>{searchQuery.trim() ? "Search results" : "Pinned"}</h3><div className="start-app-grid">{filterApplications(applications, searchQuery).map((app) => <button key={app.id} onClick={() => launch(app.id)}><span>{app.icon}</span><small>{app.name}</small></button>)}</div>{filterApplications(applications, searchQuery).length === 0 && <p className="start-empty">No NEXORA apps match that search.</p>}<div className="start-bottom"><span>Workspace session</span><button onClick={() => { setStartOpen(false); setNotificationsOpen(true); }}>Power & session</button></div></div>}
 
-      {quickOpen && <div className="quick-panel"><h3>Quick settings</h3><div className="quick-grid"><button>◉<small>Network</small></button><button>◌<small>Bluetooth</small></button><button>◐<small>Focus</small></button><button>☾<small>Night light</small></button></div><label>Brightness <input type="range" min="20" max="100" defaultValue="80" /></label><label>Volume <input type="range" min="0" max="100" defaultValue="55" /></label><p>These controls adjust the NEXORA interface only where browser support allows.</p></div>}
+      {quickOpen && <div className="quick-panel" aria-label="NEXORA session quick settings"><h3>Quick settings</h3><div className="quick-grid"><button aria-pressed={quickSettings.network} onClick={() => toggleQuickSetting("network")}>◉<small>Network</small></button><button aria-pressed={quickSettings.bluetooth} onClick={() => toggleQuickSetting("bluetooth")}>◌<small>Bluetooth</small></button><button aria-pressed={quickSettings.focus} onClick={() => toggleQuickSetting("focus")}>◐<small>Focus</small></button><button aria-pressed={quickSettings.nightLight} onClick={() => toggleQuickSetting("nightLight")}>☾<small>Night light</small></button><button aria-pressed={quickSettings.batterySaver} onClick={() => toggleQuickSetting("batterySaver")}>▰<small>Battery saver</small></button></div><label className="brightness-control">Desktop brightness <input type="range" min="20" max="100" value={brightness} onChange={(event) => setBrightness(Number(event.target.value))} /></label><p>Network and Bluetooth are session indicators only; they do not control host hardware. Brightness, Night Light, Focus, and Battery Saver affect the NEXORA interface only. Host volume and system device controls are unavailable in browser-only mode.</p></div>}
 
       {notificationsOpen && <div className="notification-panel"><div className="panel-heading"><h3>Notifications</h3><button onClick={() => setNotificationsOpen(false)}>×</button></div><div className="notification-empty">✦<b>You're all caught up</b><span>System alerts will appear here when available.</span></div><div className="power-actions"><button onClick={() => { setNotificationsOpen(false); launch('about'); }}>About this session</button><button onClick={() => { setWindows([]); setActiveId(null); setNotificationsOpen(false); }}>Close NEXORA windows</button></div></div>}
 

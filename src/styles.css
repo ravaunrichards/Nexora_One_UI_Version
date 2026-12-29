@@ -64,3 +64,15 @@
 .add-desktop{min-width:27px;height:27px;border:1px dashed #ffffff38;font-size:15px}
 .add-desktop:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:650px){.virtual-desktop-switcher{max-width:112px}.virtual-desktop button{font-size:8px;padding:5px 5px}.virtual-desktop .remove-desktop{display:none}.add-desktop{min-width:23px;height:25px;padding:2px}}
+
+
+/* Searchable Start menu and honest session-only quick settings */
+.start-search-input{display:block;width:100%;margin:18px 0 20px;padding:11px 13px;border:1px solid #ffffff30;border-radius:8px;background:#ffffff12;color:#f0f5ff;font-size:12px;outline:none}
+.start-search-input::placeholder{color:#9fb3d2}
+.start-search-input:focus{border-color:#75b7ff;box-shadow:0 0 0 2px #75b7ff30}
+.start-empty{padding:18px 8px;color:#aabbd4;font-size:11px;text-align:center}
+.quick-grid button[aria-pressed="true"]{background:#2a65ad;border-color:#7ab8ff;color:white;box-shadow:inset 0 0 0 1px #7ab8ff55}
+.brightness-control{display:grid;gap:8px;margin:12px 0;color:#c5d4e9;font-size:11px}
+.brightness-control input{width:100%;accent-color:#72b7ff}
+.quick-panel p{font-size:10px;line-height:1.55;color:#a7b9d2}
+.system-tray>button:disabled{opacity:.4;cursor:not-allowed}
