@@ -31,17 +31,17 @@ export default function ClockApp() {
   useEffect(() => {
     if (!timerRunning) return;
     const id = window.setInterval(() => {
-      setTimerRemaining((value) => {
-        if (value <= 1) {
-          setTimerRunning(false);
-          setTimerMessage('Timer finished.');
-          return 0;
-        }
-        return value - 1;
-      });
+      setTimerRemaining((value) => Math.max(0, value - 1));
     }, 1000);
     return () => window.clearInterval(id);
   }, [timerRunning]);
+
+  useEffect(() => {
+    if (timerRunning && timerRemaining === 0) {
+      setTimerRunning(false);
+      setTimerMessage('Timer finished.');
+    }
+  }, [timerRunning, timerRemaining]);
 
   function startTimer() {
     const minutes = Number(timerInput);
