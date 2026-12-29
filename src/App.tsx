@@ -1,10 +1,13 @@
 import { evaluateExpression } from './utils/arithmetic.js';
 import ExplorerApp from './ExplorerApp';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { clampWindowPosition, clampWindowSize, cycleWindowId } from './utils/window-manager';
 
 type EditionId = 'nexora-11' | 'nexora-10' | 'nexora-8' | 'nexora-7' | 'nexora-classic';
 type AppId = 'explorer' | 'settings' | 'notepad' | 'calculator' | 'about' | 'task-manager';
-type WindowState = { id: number; app: AppId; title: string; minimized: boolean; maximized: boolean };
+type WindowState = { id: number; app: AppId; title: string; minimized: boolean; maximized: boolean; x: number; y: number; width: number; height: number; desktopId: number };
+type VirtualDesktop = { id: number; name: string };
+type PointerOperation = { id: number; pointerId: number; mode: 'move' | 'resize'; startX: number; startY: number; originX: number; originY: number; originWidth: number; originHeight: number };
 
 const editions: { id: EditionId; name: string; subtitle: string }[] = [
   { id: 'nexora-11', name: 'NEXORA 11', subtitle: 'Modern, focused workspace' },
@@ -46,6 +49,11 @@ export default function App() {
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [nextId, setNextId] = useState(1);
+  const [desktops, setDesktops] = useState<VirtualDesktop[]>([{ id: 1, name: 'Desktop 1' }]);
+  const [activeDesktopId, setActiveDesktopId] = useState(1);
+  const [nextDesktopId, setNextDesktopId] = useState(2);
+  const desktopRef = useRef<HTMLElement | null>(null);
+  const pointerOperationRef = useRef<PointerOperation | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -57,6 +65,22 @@ export default function App() {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }
+      if (event.altKey && event.key === 'Tab') {
+        event.preventDefault();
+        const ids = windows.filter((item) => item.desktopId === activeDesktopId && !item.minimized).map((item) => item.id);
+        const next = cycleWindowId(ids, activeId);
+        if (next !== null) setActiveId(next);
+      }
+      if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'e') { event.preventDefault(); launch('explorer'); }
+      if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 's') { event.preventDefault(); setStartOpen((value) => !value); setQuickOpen(false); setNotificationsOpen(false); }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [windows, activeId, activeDesktopId]);
 
   useEffect(() => {
     if (window.parent === window) return;
@@ -102,12 +126,21 @@ export default function App() {
   function launch(app: AppId) {
     const existing = windows.find((item) => item.app === app);
     if (existing) {
+      setActiveDesktopId(existing.desktopId);
       setWindows((items) => items.map((item) => item.id === existing.id ? { ...item, minimized: false } : item));
       setActiveId(existing.id);
     } else {
       const id = nextId;
       const title = applications.find((item) => item.id === app)?.name ?? 'Application';
-      setWindows((items) => [...items, { id, app, title, minimized: false, maximized: false }]);
+      const bounds = desktopRef.current?.getBoundingClientRect();
+      const viewportWidth = bounds?.width ?? window.innerWidth;
+      const viewportHeight = bounds?.height ?? Math.max(280, window.innerHeight - 124);
+      const width = Math.min(760, Math.max(320, viewportWidth - 140));
+      const height = Math.min(560, Math.max(280, viewportHeight - 60));
+      const index = windows.filter((item) => item.desktopId === activeDesktopId).length;
+      const x = Math.min(110 + (index % 4) * 34, Math.max(0, viewportWidth - width - 12));
+      const y = Math.min(76 + (index % 4) * 30, Math.max(0, viewportHeight - 100));
+      setWindows((items) => [...items, { id, app, title, minimized: false, maximized: false, x, y, width, height, desktopId: activeDesktopId }]);
       setActiveId(id);
       setNextId((value) => value + 1);
     }
@@ -121,8 +154,63 @@ export default function App() {
   }
 
   function closeWindow(id: number) {
-    setWindows((items) => items.filter((item) => item.id !== id));
-    setActiveId((current) => current === id ? null : current);
+    const remaining = windows.filter((item) => item.id !== id);
+    setWindows(remaining);
+    setActiveId((current) => current === id ? remaining.filter((item) => item.desktopId === activeDesktopId && !item.minimized).slice(-1)[0]?.id ?? null : current);
+  }
+
+  function beginWindowPointer(event: ReactPointerEvent<HTMLElement>, item: WindowState, mode: 'move' | 'resize') {
+    if (mode === 'move' && (item.maximized || (event.target as HTMLElement).closest('button'))) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointerOperationRef.current = { id: item.id, pointerId: event.pointerId, mode, startX: event.clientX, startY: event.clientY, originX: item.x, originY: item.y, originWidth: item.width, originHeight: item.height };
+    setActiveId(item.id);
+  }
+
+  function moveWindowPointer(event: ReactPointerEvent<HTMLElement>) {
+    const operation = pointerOperationRef.current;
+    const bounds = desktopRef.current?.getBoundingClientRect();
+    if (!operation || operation.pointerId !== event.pointerId || !bounds) return;
+    const deltaX = event.clientX - operation.startX;
+    const deltaY = event.clientY - operation.startY;
+    if (operation.mode === 'move') {
+      const position = clampWindowPosition(operation.originX + deltaX, operation.originY + deltaY, bounds.width, bounds.height, operation.originWidth);
+      updateWindow(operation.id, position);
+    } else {
+      const size = clampWindowSize(operation.originWidth + deltaX, operation.originHeight + deltaY, operation.originX, operation.originY, bounds.width, bounds.height);
+      updateWindow(operation.id, size);
+    }
+  }
+
+  function endWindowPointer(event: ReactPointerEvent<HTMLElement>) {
+    if (pointerOperationRef.current?.pointerId === event.pointerId) pointerOperationRef.current = null;
+  }
+
+  function switchDesktop(id: number) {
+    setActiveDesktopId(id);
+    setActiveId(windows.filter((item) => item.desktopId === id && !item.minimized).slice(-1)[0]?.id ?? null);
+  }
+
+  function createDesktop() {
+    if (desktops.length >= 4) return;
+    const id = nextDesktopId;
+    setDesktops((items) => [...items, { id, name: 'Desktop ' + id }]);
+    setNextDesktopId((value) => value + 1);
+    setActiveDesktopId(id);
+    setActiveId(null);
+  }
+
+  function removeDesktop(id: number) {
+    if (desktops.length <= 1) return;
+    const fallback = desktops.find((item) => item.id !== id);
+    if (!fallback) return;
+    setWindows((items) => items.map((item) => item.desktopId === id ? { ...item, desktopId: fallback.id } : item));
+    setDesktops((items) => items.filter((item) => item.id !== id));
+    if (activeDesktopId === id) {
+      setActiveDesktopId(fallback.id);
+      setActiveId(windows.find((item) => item.desktopId === id && !item.minimized)?.id ?? null);
+    }
   }
 
   function evaluateCalculator() {
@@ -140,7 +228,7 @@ export default function App() {
         </div>
       </div>
 
-      <section className="desktop" aria-label="NEXORA desktop" onClick={() => { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }}>
+      <section ref={desktopRef} className="desktop" aria-label={"NEXORA desktop — " + (desktops.find((item) => item.id === activeDesktopId)?.name ?? "Desktop " + activeDesktopId)} onClick={() => { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }}>
         <div className="desktop-icons">
           {applications.slice(0, 5).map((app) => (
             <button className="desktop-icon" key={app.id} onClick={(event) => { event.stopPropagation(); launch(app.id); }}>
@@ -149,15 +237,15 @@ export default function App() {
           ))}
         </div>
 
-        {windows.map((item, index) => !item.minimized && (
+        {windows.filter((item) => item.desktopId === activeDesktopId).map((item, index) => !item.minimized && (
           <section
             className={`app-window ${item.maximized ? 'maximized' : ''} ${activeId === item.id ? 'focused' : ''}`}
             key={item.id}
-            style={{ zIndex: activeId === item.id ? 50 : 10 + index, left: item.maximized ? 12 : 110 + (index % 4) * 34, top: item.maximized ? 12 : 76 + (index % 4) * 30 }}
+            style={{ zIndex: activeId === item.id ? 50 : 10 + index, left: item.maximized ? 12 : item.x, top: item.maximized ? 12 : item.y, width: item.maximized ? undefined : item.width, height: item.maximized ? undefined : item.height }}
             onMouseDown={() => setActiveId(item.id)}
             aria-label={item.title}
           >
-            <header className="window-titlebar">
+            <header className="window-titlebar" onPointerDown={(event) => beginWindowPointer(event, item, "move")} onPointerMove={moveWindowPointer} onPointerUp={endWindowPointer} onPointerCancel={endWindowPointer}>
               <span>{applications.find((app) => app.id === item.app)?.icon}　{item.title}</span>
               <div className="window-actions">
                 <button aria-label="Minimize" onClick={() => updateWindow(item.id, { minimized: true })}>−</button>
@@ -170,9 +258,10 @@ export default function App() {
               {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose a NEXORA edition. Your notes remain in this browser profile.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div><h3>System capabilities</h3><p className="muted-note">Browser mode supports this workspace and web applications. Native device controls require a separately installed trusted companion.</p></div>}
               {item.app === 'notepad' && <div className="notepad-view"><div className="notepad-toolbar"><span>Saved automatically in this browser</span><button onClick={() => setNotes('')}>Clear note</button></div><textarea aria-label="NEXORA Notepad" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Start writing..." /></div>}
               {item.app === 'calculator' && <div className="calculator-view"><input aria-label="Calculator display" value={calculatorValue} onChange={(event) => setCalculatorValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') evaluateCalculator(); }} /><div className="calculator-keys">{['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','C','+','%','='].map((key) => <button key={key} onClick={() => key === '=' ? evaluateCalculator() : key === 'C' ? setCalculatorValue('0') : setCalculatorValue((value) => value === '0' ? key : value + (key === '×' ? '*' : key === '÷' ? '/' : key === '−' ? '-' : key))}>{key}</button>)}</div></div>}
-              {item.app === 'task-manager' && <div className="task-view"><h2>Running applications</h2>{windows.map((entry) => <div className="task-row" key={entry.id}><span>{entry.title}</span><span>{entry.minimized ? 'Minimized' : 'Running'}</span><button onClick={() => closeWindow(entry.id)}>End task</button></div>)}</div>}
+              {item.app === 'task-manager' && <div className="task-view"><h2>Running applications</h2>{windows.map((entry) => <div className="task-row" key={entry.id}><span>{entry.title} · {desktops.find((desktop) => desktop.id === entry.desktopId)?.name ?? "Desktop"}</span><span>{entry.minimized ? 'Minimized' : 'Running'}</span><button onClick={() => closeWindow(entry.id)}>End task</button></div>)}</div>}
               {item.app === 'about' && <div className="about-view"><div className="about-symbol">N</div><h2>NEXORA OS</h2><p>{activeEdition.name} · Browser environment foundation</p><p>NEXORA is an original operating environment. Windows generations are references for interaction patterns, not bundled Microsoft software.</p><div className="capability-note"><b>Browser capability boundary</b><span>Physical shutdown, kernel drivers, unrestricted disk access, and native antivirus are not available to a normal web page. This build does not pretend otherwise.</span></div></div>}
             </div>
+            {!item.maximized && <div className="window-resize-handle" role="separator" aria-label={"Resize " + item.title} onPointerDown={(event) => beginWindowPointer(event, item, "resize")} onPointerMove={moveWindowPointer} onPointerUp={endWindowPointer} onPointerCancel={endWindowPointer} />}
           </section>
         ))}
       </section>
@@ -180,7 +269,8 @@ export default function App() {
       <footer className="taskbar">
         <button className={startOpen ? 'start-button active' : 'start-button'} onClick={() => { setStartOpen((value) => !value); setQuickOpen(false); setNotificationsOpen(false); }} aria-label="Open Start menu"><span className="start-glyph">✦</span></button>
         <button className="taskbar-search" onClick={() => launch('explorer')}>⌕ <span>Search</span></button>
-        <div className="taskbar-running">{windows.map((item) => <button key={item.id} className={activeId === item.id ? 'taskbar-app active' : 'taskbar-app'} onClick={() => { updateWindow(item.id, { minimized: false }); setActiveId(item.id); }}>{applications.find((app) => app.id === item.app)?.icon}<span>{item.title}</span></button>)}</div>
+        <div className="virtual-desktop-switcher">{desktops.map((desktop) => <div className={desktop.id === activeDesktopId ? "virtual-desktop active" : "virtual-desktop"} key={desktop.id}><button aria-label={"Switch to " + desktop.name} onClick={() => switchDesktop(desktop.id)}>{desktop.name}</button>{desktops.length > 1 && <button className="remove-desktop" aria-label={"Close " + desktop.name} onClick={() => removeDesktop(desktop.id)}>×</button>}</div>)}<button className="add-desktop" aria-label="Add virtual desktop" title={desktops.length >= 4 ? "Maximum of four desktops" : "Add virtual desktop"} disabled={desktops.length >= 4} onClick={createDesktop}>+</button></div>
+        <div className="taskbar-running">{windows.filter((item) => item.desktopId === activeDesktopId).map((item) => <button key={item.id} className={activeId === item.id ? 'taskbar-app active' : 'taskbar-app'} onClick={() => { updateWindow(item.id, { minimized: false }); setActiveId(item.id); }}>{applications.find((app) => app.id === item.app)?.icon}<span>{item.title}</span></button>)}</div>
         <div className="system-tray">
           <button onClick={() => { setQuickOpen((value) => !value); setStartOpen(false); setNotificationsOpen(false); }} aria-label="Quick settings">⌁</button>
           <button className="clock-button" onClick={() => { setNotificationsOpen((value) => !value); setQuickOpen(false); setStartOpen(false); }}><span>{clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><small>{clock.toLocaleDateString()}</small></button>
