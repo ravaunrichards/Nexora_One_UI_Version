@@ -7,13 +7,13 @@ Media Player source commit `31b59eee240957ccd98acf134106079c4d536451` passed CI 
 ## NEXORA standalone
 
 - Repository: `ravaunrichards/Nexora_One_UI_Version`, branch `main`.
-- Application source commit deployed: `5fd3af0c01a94bb5ba638c6b44966e58ac290d6e`.
-- CI evidence: `52598810904` — 28/28 tests passed, TypeScript and Vite production build passed on camera implementation commit `14792960046078c4711be553b4eb635852affebc`. The exact follow-up source commit `b34b23fa94490fc272a2d428136481ecf738d185` was built by Vercel (TypeScript + Vite); GitHub Actions returned no run for that exact follow-up SHA.
+- Application source commit deployed: `0877f238135dcff9efe9d7fa3c735229272f48b3`.
+- CI evidence: `52599875125` — 28/28 tests passed, TypeScript, Vite production build, and dependency audit found 0 vulnerabilities on the exact deployed commit `0877f238135dcff9efe9d7fa3c735229272f48b3`.
 - Vercel production deployment: `dpl_2qM1ksJGBJ5YD8eyQWn5MUqwEn9R`, state `READY`, alias error `null`.
 - Production aliases: https://nexora-os-mu.vercel.app and https://nexora-os-ravaunrichards.vercel.app.
-- Vercel build log confirms `tsc --noEmit && vite build` completed successfully. Runtime log query for the latest 30-minute window returned no records.
-- This release adds the Photos app: per-user IndexedDB Pictures gallery, raster image import, preview, download, and Recycle Bin integration. Browser-local only; no cloud sync.
-- A web-viewer fetch of the production page was inaccessible in this environment, so an interactive browser journey was not independently verified.
+- Vercel build log confirms `tsc --noEmit && vite build` completed successfully; dependency audit found 0 vulnerabilities. Runtime log query for the deployment's latest 30-minute window returned no records.
+- This release includes Photos (per-user IndexedDB Pictures gallery, raster image import, preview, download, Recycle Bin integration), Media Player (local audio/video import and browser-native playback), Camera (permission-gated still capture and MediaRecorder video capture to Pictures/Videos), Snipping Tool (permission-gated screen/window/tab capture with PNG screenshots saved to Pictures), and Voice Recorder (permission-gated audio-only capture saved to Music). These modules use browser-local storage only; no cloud sync.
+- Camera hardware permissions, actual capture, screen-share picker behavior, microphone recording, and media playback have not been independently exercised on physical devices. A web-viewer fetch of the production page was inaccessible in this environment, so an interactive production journey was not independently verified.
 
 ## TIKORA integration
 
