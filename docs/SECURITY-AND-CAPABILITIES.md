@@ -33,3 +33,10 @@ Do not present a UI toggle as proof that a physical system setting has changed.
 - The Explorer limits individual files to 25 MB and rejects path separators, control characters, empty names, and names longer than 120 characters.
 - Files are not uploaded to a server or synchronized between browsers. Clearing browser site data can remove this workspace; users should keep independent copies of important files.
 - File upload requires an explicit user selection or drag-and-drop action. No background disk scanning or unrestricted directory access is attempted.
+
+## Explorer operations
+
+- Copy and move operations are confined to the current browser workspace and enforce destination-name uniqueness and folder-cycle prevention.
+- Delete moves an item to the per-user Recycle Bin; permanent deletion is explicit and confirmation-gated in the Explorer UI.
+- Restore returns an item to its original folder when that folder still exists and no same-name conflict exists.
+- The workspace is not a replacement for device filesystem access or cloud backup. Browser site-data removal can delete stored workspace content.
