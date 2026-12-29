@@ -56,3 +56,8 @@ Photos reads raster images from the Pictures folder in the existing per-user Ind
 ## Media Player application
 
 Media Player scans the current user's existing IndexedDB workspace Music and Videos folders. It imports supported audio (MP3, WAV, OGG, M4A/AAC where the browser supplies a recognized MIME type, WebA and audio WebM) and video (MP4, WebM, OGV) into those folders using the shared 25 MB file-size limit and duplicate-name validation. It offers a playlist, browser-native audio/video controls, download, and move-to-Recycle-Bin. Playback codec support is browser/device dependent. It does not upload, stream from external services, or synchronize media to cloud storage. Object URLs are revoked on refresh and unmount.
+
+
+## Camera application
+
+Camera uses the browser MediaDevices API after the user explicitly starts it. It supports still-photo capture to the current user's Pictures folder and MediaRecorder video capture to Videos, where the Media Player can access compatible recordings. Camera tracks are stopped when the app unmounts or the user turns the camera off. Browser permissions, secure-context requirements, available devices, recording MIME types, and codec support are controlled by the browser and hardware. Camera content remains in the local IndexedDB workspace; no remote upload is performed.
