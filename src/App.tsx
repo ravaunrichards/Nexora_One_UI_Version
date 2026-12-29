@@ -1,3 +1,4 @@
+import { evaluateExpression } from './utils/arithmetic.js';
 import { useEffect, useMemo, useState } from 'react';
 
 type EditionId = 'nexora-11' | 'nexora-10' | 'nexora-8' | 'nexora-7' | 'nexora-classic';
@@ -33,47 +34,6 @@ function readEdition(): EditionId {
     const value = localStorage.getItem(editionKey);
     return editions.some((edition) => edition.id === value) ? value as EditionId : 'nexora-11';
   } catch { return 'nexora-11'; }
-}
-
-function evaluateExpression(source: string): number {
-  const tokens = source.match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g) ?? [];
-  if (tokens.join('') !== source.replace(/\\s+/g, '')) throw new Error('Invalid expression');
-  let position = 0;
-  const expression = (): number => {
-    let value = term();
-    while (tokens[position] === '+' || tokens[position] === '-') {
-      const operator = tokens[position++];
-      const right = term();
-      value = operator === '+' ? value + right : value - right;
-    }
-    return value;
-  };
-  const factor = (): number => {
-    const token = tokens[position++];
-    if (token === '+') return factor();
-    if (token === '-') return -factor();
-    if (token === '(') {
-      const value = expression();
-      if (tokens[position++] !== ')') throw new Error('Missing closing parenthesis');
-      return value;
-    }
-    const value = Number(token);
-    if (!token || !Number.isFinite(value)) throw new Error('Invalid number');
-    return value;
-  };
-  const term = (): number => {
-    let value = factor();
-    while (['*', '/', '%'].includes(tokens[position] ?? '')) {
-      const operator = tokens[position++];
-      const right = factor();
-      if ((operator === '/' || operator === '%') && right === 0) throw new Error('Division by zero');
-      value = operator === '*' ? value * right : operator === '/' ? value / right : value % right;
-    }
-    return value;
-  };
-  const result = expression();
-  if (position !== tokens.length || !Number.isFinite(result)) throw new Error('Invalid result');
-  return result;
 }
 
 export default function App() {
