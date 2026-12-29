@@ -18,7 +18,7 @@ This was deployed as an inline source snapshot after the TIKORA profile/sign-out
 
 GitHub Actions workflow: `.github/workflows/ci.yml`
 
-The successful run for commit `38099fdd3944f859cc7d02737f508c25cbd9b7a1` completed:
+The successful run for commit `37815ab9d702b310d9cb54423322633cf4a26529` completed:
 - Unit tests: 5 passed.
 - TypeScript check: passed.
 - Vite production build: passed.
@@ -32,6 +32,12 @@ Until the GitHub integration is installed and linked to this project, a new GitH
 ## Render alternative
 
 The existing Render workspace returned a service-limit error when creating a NEXORA static site: Hobby tier is limited to 25 services. No existing service was deleted or suspended to make room.
+
+## TIKORA integration status
+
+The TIKORA integration route is committed in `ravaunrichards/Tikora` at `aaec83fedeab75df6d0985f548487a02050a5b62`. TIKORA CI (`52582986748`) and Android/website delivery (`52582986670`) passed, and post-CI deployment workflow (`52583550413`) completed successfully.
+
+The Render frontend service is configured for `autoDeploy=yes` with `checksPass`, but its deploy history still showed the previous live commit `a3eb99acefc8f162651705a61cfbf071499a64db` during the latest check. The new TIKORA route is therefore not yet confirmed live. Verify the Render deployment history and test the iframe/session bridge before declaring integration operational.
 
 ## Verification limitation
 
