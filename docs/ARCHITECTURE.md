@@ -23,7 +23,7 @@ TIKORA sends only the authenticated user ID and profile display fields to NEXORA
 
 This is a profile/session-presence bridge, not yet full backend authorization. NEXORA does not currently call TIKORA APIs or Supabase with the user's bearer token, and standalone direct sign-in is not configured. Cloud file sync, server-side user storage, role-based permissions, admin controls, and session revocation across independent browser contexts remain unimplemented. Do not describe those as complete.
 
-The Vercel GitHub integration is not installed, so the current Vercel deployment is a manually uploaded source snapshot. The TIKORA feature route is committed in the TIKORA repository; production use requires the updated NEXORA snapshot to be redeployed and the TIKORA production build to finish successfully.
+The Vercel GitHub integration is not installed, so production releases are created explicitly from exact GitHub commit SHAs. The current production deployment is built from the standalone NEXORA repository. The TIKORA feature route is committed in the TIKORA repository; production use requires the updated NEXORA snapshot to be redeployed and the TIKORA production build to finish successfully.
 
 ## Native companion boundary
 
