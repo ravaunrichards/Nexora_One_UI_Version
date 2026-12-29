@@ -4,17 +4,17 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 
 | Requirement | Status | Evidence / gap |
 |---|---|---|
-| Standalone repository initialized | Implemented | Initial source and Vite/React/TypeScript configuration committed |
-| Desktop shell | Implemented, not yet tested | `src/App.tsx`, `src/styles.css` |
-| Window open/minimize/maximize/restore/close | Implemented, not yet tested | Window state in `src/App.tsx` |
-| Start menu and app launcher | Implemented, not yet tested | Start panel and application catalogue |
-| Taskbar and running-app switcher | Implemented, not yet tested | Taskbar window controls |
-| Quick settings panel | Implemented, not yet tested | Browser-interface controls only; not device settings |
-| Notification panel | Implemented, not yet tested | Local empty state and session actions |
+| Standalone repository initialized | Verified | Source committed to main; GitHub tree contains 21 tracked paths |
+| Desktop shell | Implemented; build-verified | `src/App.tsx`, `src/styles.css`; CI typecheck and production build passed |
+| Window open/minimize/maximize/restore/close | Implemented; build-verified, manual UX not verified | Window state in `src/App.tsx` |
+| Start menu and app launcher | Implemented; build-verified, manual UX not verified | Start panel and application catalogue |
+| Taskbar and running-app switcher | Implemented; build-verified, manual UX not verified | Taskbar window controls |
+| Quick settings panel | Partially implemented | Panel exists; several toggles are presentation-only and must not be mistaken for hardware settings |
+| Notification panel | Implemented; build-verified, manual UX not verified | Local empty state and session actions |
 | Edition profiles | Partially implemented | NEXORA 11/10/8/7/Classic; requested historical catalogue and distinct experiences remain |
-| Explorer | Partially implemented | Virtual folders only; no browser file picker, IndexedDB file store, cloud storage, or physical disk integration |
-| Notepad | Implemented, not yet tested | Local-storage note persistence |
-| Calculator | Implemented, not yet tested | Constrained arithmetic parser |
+| Explorer | Partially implemented | Virtual folders persist in local storage; no browser file picker, IndexedDB file store, cloud storage, or physical disk integration |
+| Notepad | Implemented; build-verified, manual UX not verified | Local-storage note persistence |
+| Calculator | Implemented; unit-tested | Five Node unit tests pass for precedence, parentheses, unary signs, decimals, malformed input, and division by zero |
 | Task Manager | Partially implemented | Shows NEXORA windows only, not host OS processes |
 | Settings | Partially implemented | Edition selection and capability explanation only |
 | Office suite | Not implemented | Writer, Sheets, Slides, PDF and related applications remain |
@@ -26,8 +26,8 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | TIKORA SSO integration | Blocked / not implemented | Requires an authenticated integration bridge and deployed standalone URL |
 | TIKORA feature windows | Not implemented | Existing modules not yet bridged into NEXORA |
 | Supabase schema and RLS | Not implemented | No NEXORA persistence schema added |
-| Production hosting and deployment | Not implemented | No hosting target or production environment configured |
-| Automated build/typecheck/test | Not yet run | Repository source has not been cloned into an executable build environment |
+| Production hosting and deployment | Deployed snapshot; ongoing delivery blocked | Vercel production deployment READY at `https://nexora-os-mu.vercel.app`; built from main commit `38099fdd3944f859cc7d02737f508c25cbd9b7a1`. GitHub integration is not installed in Vercel, so automatic repository deployment is not linked. Render service creation was rejected because the workspace reached its 25-service Hobby limit. |
+| Automated build/typecheck/test | Verified for commit `38099fdd3944f859cc7d02737f508c25cbd9b7a1` | GitHub Actions workflow run `52582131924` completed successfully: 5/5 unit tests, TypeScript check, and Vite production build. Earlier failures were repaired and the successful run is the latest main commit. |
 | Security review | Partial | Browser boundaries documented; dependency audit and production headers not verified |
 | Documentation | Partial | Architecture and capability boundary docs added |
 
