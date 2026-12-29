@@ -23,12 +23,12 @@ Status definitions: **Implemented** means code exists; **Tested** means an appli
 | NEXORA Store | Not implemented | No package catalogue/install/update backend |
 | NEXORA Defender | Not implemented | Native malware protection is not available to a normal web app |
 | Historical editions | Not implemented | No profiles yet for Vista, XP, 2000, ME, 98, 95, NT, or 3.x |
-| TIKORA SSO integration | Blocked / not implemented | Requires an authenticated integration bridge and deployed standalone URL |
-| TIKORA feature windows | Not implemented | Existing modules not yet bridged into NEXORA |
+| TIKORA profile/session-presence bridge | Partially implemented; awaiting final deployment verification | TIKORA `NexoraFeature.tsx` embeds NEXORA with strict origin/source-checked `postMessage`; sends user ID/profile only; sign-out request returns to TIKORA. No bearer token or backend authorization is wired. |
+| TIKORA NEXORA feature route | Implemented in source; production build pending verification | `src/App.tsx` includes the NEXORA route, navigation entry, immersive mode, and sign-in requirement. TIKORA CI/deployment workflow is still running. |
 | Supabase schema and RLS | Not implemented | No NEXORA persistence schema added |
-| Production hosting and deployment | Deployed snapshot; ongoing delivery blocked | Vercel production deployment READY at `https://nexora-os-mu.vercel.app`; built from main commit `38099fdd3944f859cc7d02737f508c25cbd9b7a1`. GitHub integration is not installed in Vercel, so automatic repository deployment is not linked. Render service creation was rejected because the workspace reached its 25-service Hobby limit. |
+| Production hosting and deployment | Deployed snapshot; redeployment pending | Vercel production alias `https://nexora-os-mu.vercel.app` is READY, but the current deployed snapshot predates the latest TIKORA bridge commits. Redeploy latest source after CI passes. GitHub integration is not installed in Vercel, so automatic repository deployment is not linked. Render service creation was rejected because the workspace reached its 25-service Hobby limit. |
 | Automated build/typecheck/test | Verified for commit `38099fdd3944f859cc7d02737f508c25cbd9b7a1` | GitHub Actions workflow run `52582131924` completed successfully: 5/5 unit tests, TypeScript check, and Vite production build. Earlier failures were repaired and the successful run is the latest main commit. |
-| Security review | Partial | Browser boundaries documented; dependency audit and production headers not verified |
+| Security review | Partial | Browser boundaries documented; calculator uses a safe parser; TIKORA profile bridge validates exact origin and source and sends no bearer token. Dependency audit passed with 0 vulnerabilities in CI install. Production headers and full security review not verified |
 | Documentation | Partial | Architecture and capability boundary docs added |
 
 ## Closure decision
