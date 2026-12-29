@@ -51,3 +51,8 @@ Clock formatting and countdown-duration validation are isolated in `src/utils/cl
 ## Photos application
 
 Photos reads raster images from the Pictures folder in the existing per-user IndexedDB workspace. It supports importing JPG, JPEG, PNG, GIF, WebP, AVIF and BMP files, image previews, downloads, and moving unwanted images to the existing Recycle Bin. SVG is intentionally excluded from image preview. Object URLs are revoked when the library refreshes or the app unmounts. The library is browser-local and does not upload or synchronize images.
+
+
+## Media Player application
+
+Media Player scans the current user's existing IndexedDB workspace Music and Videos folders. It imports supported audio (MP3, WAV, OGG, M4A/AAC where the browser supplies a recognized MIME type, WebA and audio WebM) and video (MP4, WebM, OGV) into those folders using the shared 25 MB file-size limit and duplicate-name validation. It offers a playlist, browser-native audio/video controls, download, and move-to-Recycle-Bin. Playback codec support is browser/device dependent. It does not upload, stream from external services, or synchronize media to cloud storage. Object URLs are revoked on refresh and unmount.
