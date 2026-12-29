@@ -50,6 +50,7 @@ function readEdition(): EditionId {
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(readEdition);
   const [bridgeSession, setBridgeSession] = useState<BridgeSession | null>(null);
+  const [loadedWorkspaceOwner, setLoadedWorkspaceOwner] = useState('guest');
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [nextId, setNextId] = useState(1);
@@ -95,19 +96,22 @@ export default function App() {
   useEffect(() => {
     setNotes(readNotes(bridgeSession?.userId));
     setWorkspaceFolders(readFolders(bridgeSession?.userId));
+    setLoadedWorkspaceOwner(bridgeSession?.userId ?? 'guest');
   }, [bridgeSession?.userId]);
 
   useEffect(() => {
+    if (loadedWorkspaceOwner !== (bridgeSession?.userId ?? 'guest')) return;
     try { localStorage.setItem(bridgeSession?.userId ? `${notesKey}:${bridgeSession.userId}` : `${notesKey}:guest`, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
-  }, [notes, bridgeSession?.userId]);
+  }, [notes, bridgeSession?.userId, loadedWorkspaceOwner]);
 
   useEffect(() => {
     try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
   }, [edition]);
 
   useEffect(() => {
+    if (loadedWorkspaceOwner !== (bridgeSession?.userId ?? 'guest')) return;
     try { localStorage.setItem(bridgeSession?.userId ? `${foldersKey}:${bridgeSession.userId}` : `${foldersKey}:guest`, JSON.stringify(workspaceFolders)); } catch { /* Workspace folders remain available for this session. */ }
-  }, [workspaceFolders, bridgeSession?.userId]);
+  }, [workspaceFolders, bridgeSession?.userId, loadedWorkspaceOwner]);
 
   const activeEdition = useMemo(() => editions.find((item) => item.id === edition) ?? editions[0], [edition]);
 
