@@ -60,3 +60,8 @@ Camera does not request access on app launch. The user must select Start camera,
 ## Screen capture privacy
 
 Screen capture is never requested automatically. The user must select Start screen capture and choose a source in the browser-controlled share picker. Audio is disabled; only a still PNG screenshot is saved locally to Pictures. The user can stop sharing from the app or the browser's own sharing indicator. No screenshot or stream is sent to a server.
+
+
+## Microphone privacy
+
+Voice Recorder does not request microphone access on launch. Recording begins only after explicit user action and the browser permission prompt. It captures audio only, saves the recording to the local per-user Music folder through the shared workspace validation, and stops the microphone tracks when the recording ends or the app unmounts. No audio is transmitted to a server.
