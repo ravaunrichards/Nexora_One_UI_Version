@@ -216,9 +216,9 @@ export default function App() {
   useEffect(() => {
     if (window.parent !== window) return;
     let active = true;
-    void restoreStandaloneSession().then((user) => { if (active) { setStandaloneUser(user); setStandaloneAuthReady(true); } });
+    void restoreStandaloneSession().then((user) => { if (active) { setStandaloneUser(user); setStandaloneAuthReady(true); } }).catch(() => { if (active) { setStandaloneUser(null); setStandaloneAuthReady(true); } });
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === 'nexora.auth.session.v1') void restoreStandaloneSession().then((user) => { if (active) setStandaloneUser(user); });
+      if (event.key === 'nexora.auth.session.v1') void restoreStandaloneSession().then((user) => { if (active) setStandaloneUser(user); }).catch(() => { if (active) setStandaloneUser(null); });
     };
     window.addEventListener('storage', handleStorage);
     return () => { active = false; window.removeEventListener('storage', handleStorage); };
