@@ -1,0 +1,111 @@
+/* Full-viewport NEXORA desktop: navigation chrome must not consume desktop space. */
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden !important;
+}
+body { overscroll-behavior: none; }
+.nexora-shell {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0 !important;
+  overflow: hidden;
+  isolation: isolate;
+}
+.desktop-topline {
+  top: max(8px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  height: 42px;
+  padding: 0 10px;
+  z-index: 80;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(3,9,20,.42), transparent);
+}
+.desktop-topline > * { pointer-events: auto; }
+.brand-lockup { opacity: .9; }
+.desktop { inset: 0 0 calc(62px + env(safe-area-inset-bottom)) 0; padding: 68px 18px 14px; min-height: 0; }
+.app-window { max-width: calc(100% - 24px); max-height: calc(100% - 24px); }
+.app-window.maximized {
+  inset: 10px 10px 10px 10px !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none;
+  max-height: none;
+  resize: none;
+}
+.taskbar {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: 62px;
+  height: calc(62px + env(safe-area-inset-bottom));
+  padding: 0 12px env(safe-area-inset-bottom);
+  z-index: 150;
+}
+.taskbar-running { min-width: 0; }
+.start-panel, .quick-panel, .notification-panel {
+  max-height: calc(100dvh - 82px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.desktop-fullscreen-toggle {
+  width: 34px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(7,19,38,.58);
+  color: #e8f2ff;
+  font-size: 18px;
+  line-height: 1;
+}
+.desktop-fullscreen-toggle:hover { background: rgba(105,169,255,.28); }
+.desktop-watermark { pointer-events: none; }
+.window-content { overscroll-behavior: contain; }
+@media (max-width: 700px) {
+  .nexora-shell { min-height: 0 !important; }
+  .desktop { padding: 58px 8px 8px; }
+  .desktop-topline { left: 8px; right: 8px; padding: 0 4px; }
+  .brand-mark { width: 28px; height: 28px; }
+  .brand-lockup b { font-size: 11px; }
+  .brand-lockup small { display: none; }
+  .edition-pill { max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; padding: 6px 8px; }
+  .identity-chip { max-width: 34vw; }
+  .desktop { inset-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .taskbar { min-height: 58px; height: calc(58px + env(safe-area-inset-bottom)); gap: 4px; padding-left: 5px; padding-right: 5px; }
+  .taskbar-search { width: 38px; padding: 0; font-size: 0; text-align: center; }
+  .taskbar-search span { display: none; }
+  .virtual-desktop-switcher { display: none; }
+  .taskbar-app { max-width: 44px; padding: 0 8px; }
+  .taskbar-app span { display: none; }
+  .system-tray { gap: 0; }
+  .system-tray > button { min-width: 30px; }
+  .clock-button { padding: 0 4px; }
+  .clock-button span { font-size: 10px; }
+  .clock-button small { font-size: 8px; }
+  .desktop-icons { width: 78px; gap: 7px; }
+  .desktop-icon { width: 72px; min-height: 66px; }
+  .desktop-icon span { font-size: 23px; }
+  .desktop-icon small { font-size: 9px; }
+  .app-window { left: 8px !important; top: 54px !important; width: calc(100% - 16px) !important; height: calc(100% - 66px) !important; max-width: none; max-height: none; min-height: 0; }
+  .app-window.maximized { inset: 8px 8px 8px 8px !important; width: auto !important; height: auto !important; }
+  .explorer-view { grid-template-columns: 112px minmax(0,1fr); }
+  .explorer-view aside { padding: 12px 7px; font-size: 10px; }
+  .explorer-main { padding: 14px; min-width: 0; }
+  .window-titlebar { padding-left: 9px; }
+  .window-actions button { width: 36px; }
+}
+@media (max-height: 500px) {
+  .desktop { padding-top: 50px; }
+  .desktop-topline { height: 34px; }
+  .taskbar { min-height: 50px; height: 50px; }
+  .app-window { top: 44px !important; height: calc(100% - 54px) !important; }
+}
