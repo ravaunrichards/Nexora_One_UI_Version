@@ -6,6 +6,7 @@ export type WorkspaceEntry = {
   size: number;
   mimeType: string;
   updatedAt: number;
+  originalParentId?: string | null;
   blob?: Blob;
 };
 
@@ -122,19 +123,109 @@ export async function renameWorkspaceEntry(id: string, nameInput: string, scope 
   await withStore('readwrite', (store) => store.put({ ...current, name, updatedAt: Date.now() }), scope);
 }
 
-export async function deleteWorkspaceEntry(id: string, scope = 'guest'): Promise<void> {
+export async function permanentDeleteWorkspaceEntry(id: string, scope = 'guest'): Promise<void> {
   const entry = await readWorkspaceFile(id, scope);
   if (!entry) return;
   if (entry.type === 'folder') {
     const children = await listWorkspaceEntries(id, scope);
-    for (const child of children) await deleteWorkspaceEntry(child.id, scope);
+    for (const child of children) await permanentDeleteWorkspaceEntry(child.id, scope);
   }
   await withStore('readwrite', (store) => store.delete(id), scope);
 }
 
+export async function deleteWorkspaceEntry(id: string, scope = 'guest'): Promise<void> {
+  const entry = await readWorkspaceFile(id, scope);
+  if (!entry) return;
+  const root = await listWorkspaceEntries(null, scope);
+  const recycleBin = root.find((item) => item.type === 'folder' && item.name.toLocaleLowerCase() === 'recycle bin');
+  if (!recycleBin || entry.id === recycleBin.id) throw new Error('The Recycle Bin is unavailable or cannot be deleted.');
+  if (entry.parentId === recycleBin.id) {
+    await permanentDeleteWorkspaceEntry(id, scope);
+    return;
+  }
+  await withStore('readwrite', (store) => store.put({
+    ...entry,
+    originalParentId: entry.parentId,
+    parentId: recycleBin.id,
+    updatedAt: Date.now(),
+  }), scope);
+}
+
+export async function restoreWorkspaceEntry(id: string, scope = 'guest'): Promise<void> {
+  const entry = await readWorkspaceFile(id, scope);
+  if (!entry) throw new Error('This workspace item no longer exists.');
+  if (!Object.prototype.hasOwnProperty.call(entry, 'originalParentId')) {
+    throw new Error('This item is not in the Recycle Bin.');
+  }
+  const destination = entry.originalParentId ?? null;
+  if (destination) {
+    const folder = await readWorkspaceFile(destination, scope);
+    if (!folder || folder.type !== 'folder') throw new Error('The original folder no longer exists.');
+  }
+  const siblings = await listWorkspaceEntries(destination, scope);
+  if (siblings.some((item) => item.id !== id && item.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase())) {
+    throw new Error('An item with that name already exists in the original folder.');
+  }
+  const restored = { ...entry, parentId: destination, updatedAt: Date.now() };
+  delete restored.originalParentId;
+  await withStore('readwrite', (store) => store.put(restored), scope);
+}
+
+export async function moveWorkspaceEntry(id: string, destinationParentId: string | null, scope = 'guest'): Promise<void> {
+  const entry = await readWorkspaceFile(id, scope);
+  if (!entry) throw new Error('This workspace item no longer exists.');
+  if (destinationParentId === id) throw new Error('A folder cannot be moved into itself.');
+  if (destinationParentId) {
+    const destination = await readWorkspaceFile(destinationParentId, scope);
+    if (!destination || destination.type !== 'folder') throw new Error('Choose an existing destination folder.');
+  }
+  let ancestor = destinationParentId;
+  while (ancestor) {
+    if (ancestor === id) throw new Error('A folder cannot be moved into one of its own subfolders.');
+    const parent = await readWorkspaceFile(ancestor, scope);
+    ancestor = parent?.parentId ?? null;
+  }
+  const siblings = await listWorkspaceEntries(destinationParentId, scope);
+  if (siblings.some((item) => item.id !== id && item.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase())) {
+    throw new Error('An item with that name already exists in the destination folder.');
+  }
+  const moved = { ...entry, parentId: destinationParentId, updatedAt: Date.now() };
+  delete moved.originalParentId;
+  await withStore('readwrite', (store) => store.put(moved), scope);
+}
+
+export async function copyWorkspaceEntry(id: string, destinationParentId: string | null, scope = 'guest'): Promise<WorkspaceEntry> {
+  const source = await readWorkspaceFile(id, scope);
+  if (!source) throw new Error('This workspace item no longer exists.');
+  if (destinationParentId) {
+    const destination = await readWorkspaceFile(destinationParentId, scope);
+    if (!destination || destination.type !== 'folder') throw new Error('Choose an existing destination folder.');
+  }
+  async function copyTree(entry: WorkspaceEntry, parentId: string | null): Promise<WorkspaceEntry> {
+    const siblings = await listWorkspaceEntries(parentId, scope);
+    if (siblings.some((item) => item.name.toLocaleLowerCase() === entry.name.toLocaleLowerCase())) {
+      throw new Error('An item with that name already exists in the destination folder.');
+    }
+    const clone: WorkspaceEntry = {
+      ...entry,
+      id: crypto.randomUUID(),
+      parentId,
+      updatedAt: Date.now(),
+      originalParentId: undefined,
+    };
+    await withStore('readwrite', (store) => store.add(clone), scope);
+    if (entry.type === 'folder') {
+      const children = await listWorkspaceEntries(entry.id, scope);
+      for (const child of children) await copyTree(child, clone.id);
+    }
+    return clone;
+  }
+  return copyTree(source, destinationParentId);
+}
+
 export async function ensureDefaultWorkspaceFolders(scope = 'guest'): Promise<void> {
   const existing = await listWorkspaceEntries(null, scope);
-  const names = ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos'];
+  const names = ['Documents', 'Downloads', 'Pictures', 'Music', 'Videos', 'Recycle Bin'];
   for (const name of names) {
     if (!existing.some((entry) => entry.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
       await createWorkspaceFolder(name, null, scope);
