@@ -25,9 +25,11 @@ const applications: { id: AppId; name: string; icon: string; description: string
 
 const notesKey = 'nexora.workspace.notes.v1';
 const editionKey = 'nexora.workspace.edition.v1';
+const tikoraOrigin = 'https://tikora-frontend-v2-tgs5.onrender.com';
+type BridgeSession = { userId: string; displayName: string; username: string; avatarUrl: string };
 
-function readNotes(): string {
-  try { return localStorage.getItem(notesKey) ?? ''; } catch { return ''; }
+function readNotes(userId?: string): string {
+  try { return localStorage.getItem(userId ? `${notesKey}:${userId}` : `${notesKey}:guest`) ?? ''; } catch { return ''; }
 }
 
 function readEdition(): EditionId {
@@ -39,6 +41,8 @@ function readEdition(): EditionId {
 
 export default function App() {
   const [edition, setEdition] = useState<EditionId>(readEdition);
+  const [bridgeSession, setBridgeSession] = useState<BridgeSession | null>(null);
+  const [loadedWorkspaceOwner, setLoadedWorkspaceOwner] = useState('guest');
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [nextId, setNextId] = useState(1);
@@ -46,7 +50,7 @@ export default function App() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [clock, setClock] = useState(() => new Date());
-  const [notes, setNotes] = useState(readNotes);
+  const [notes, setNotes] = useState(() => readNotes());
   const [calculatorValue, setCalculatorValue] = useState('0');
 
   useEffect(() => {
@@ -55,8 +59,39 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(notesKey, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
-  }, [notes]);
+    if (window.parent === window) return;
+    const handleBridgeMessage = (event: MessageEvent) => {
+      if (event.origin !== tikoraOrigin || event.source !== window.parent) return;
+      const message = event.data as { type?: string; payload?: Partial<BridgeSession> };
+      if (message?.type === 'TIKORA_SIGNED_OUT') {
+        setBridgeSession(null);
+        return;
+      }
+      if (message?.type === 'TIKORA_SESSION' && message.payload) {
+        const payload = message.payload;
+        if (typeof payload.userId !== 'string' || !payload.userId) return;
+        setBridgeSession({
+          userId: payload.userId,
+          displayName: typeof payload.displayName === 'string' ? payload.displayName : 'TIKORA user',
+          username: typeof payload.username === 'string' ? payload.username : '',
+          avatarUrl: typeof payload.avatarUrl === 'string' ? payload.avatarUrl : '',
+        });
+      }
+    };
+    window.addEventListener('message', handleBridgeMessage);
+    window.parent.postMessage({ type: 'NEXORA_READY', version: 1 }, tikoraOrigin);
+    return () => window.removeEventListener('message', handleBridgeMessage);
+  }, []);
+
+  useEffect(() => {
+    setNotes(readNotes(bridgeSession?.userId));
+    setLoadedWorkspaceOwner(bridgeSession?.userId ?? 'guest');
+  }, [bridgeSession?.userId]);
+
+  useEffect(() => {
+    if (loadedWorkspaceOwner !== (bridgeSession?.userId ?? 'guest')) return;
+    try { localStorage.setItem(bridgeSession?.userId ? `${notesKey}:${bridgeSession.userId}` : `${notesKey}:guest`, notes); } catch { /* Storage may be unavailable in private or restricted contexts. */ }
+  }, [notes, bridgeSession?.userId, loadedWorkspaceOwner]);
 
   useEffect(() => {
     try { localStorage.setItem(editionKey, edition); } catch { /* Edition remains active for this session. */ }
@@ -99,7 +134,10 @@ export default function App() {
     <main className={`nexora-shell ${edition}`}>
       <div className="desktop-topline">
         <div className="brand-lockup"><span className="brand-mark">N</span><span><b>NEXORA</b><small>OPERATING ENVIRONMENT</small></span></div>
-        <div className="edition-pill">{activeEdition.name}</div>
+        <div className="topline-actions">
+          {bridgeSession ? <span className="identity-chip" title={bridgeSession.username ? '@' + bridgeSession.username : bridgeSession.userId}>{bridgeSession.avatarUrl ? <img src={bridgeSession.avatarUrl} alt="" /> : <span className="identity-initial">{bridgeSession.displayName.slice(0, 1).toUpperCase()}</span>}<span>{bridgeSession.displayName}</span><button onClick={() => window.parent.postMessage({ type: 'NEXORA_SIGNOUT_REQUEST' }, tikoraOrigin)}>Sign out</button></span> : window.parent !== window ? <span className="identity-chip">Connecting to TIKORA…</span> : <span className="identity-chip">Standalone workspace</span>}
+          <div className="edition-pill">{activeEdition.name}</div>
+        </div>
       </div>
 
       <section className="desktop" aria-label="NEXORA desktop" onClick={() => { setStartOpen(false); setQuickOpen(false); setNotificationsOpen(false); }}>
@@ -128,7 +166,7 @@ export default function App() {
               </div>
             </header>
             <div className="window-content">
-              {item.app === 'explorer' && <ExplorerApp />}
+              {item.app === 'explorer' && <ExplorerApp userId={bridgeSession?.userId} />}
               {item.app === 'settings' && <div className="settings-view"><h2>Personalization</h2><p>Choose a NEXORA edition. Your notes remain in this browser profile.</p><div className="edition-grid">{editions.map((option) => <button className={edition === option.id ? 'edition-card selected' : 'edition-card'} key={option.id} onClick={() => setEdition(option.id)}><b>{option.name}</b><small>{option.subtitle}</small></button>)}</div><h3>System capabilities</h3><p className="muted-note">Browser mode supports this workspace and web applications. Native device controls require a separately installed trusted companion.</p></div>}
               {item.app === 'notepad' && <div className="notepad-view"><div className="notepad-toolbar"><span>Saved automatically in this browser</span><button onClick={() => setNotes('')}>Clear note</button></div><textarea aria-label="NEXORA Notepad" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Start writing..." /></div>}
               {item.app === 'calculator' && <div className="calculator-view"><input aria-label="Calculator display" value={calculatorValue} onChange={(event) => setCalculatorValue(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') evaluateCalculator(); }} /><div className="calculator-keys">{['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','(',')','C','+','%','='].map((key) => <button key={key} onClick={() => key === '=' ? evaluateCalculator() : key === 'C' ? setCalculatorValue('0') : setCalculatorValue((value) => value === '0' ? key : value + (key === '×' ? '*' : key === '÷' ? '/' : key === '−' ? '-' : key))}>{key}</button>)}</div></div>}
